@@ -3,17 +3,17 @@ from collections import deque
 # game maze
 game_maze = [
     "#####################",
-    "#S  #       #       #",
-    "# # # ##### # ##### #",
-    "# #   #   #   #   # #",
-    "# ##### # ##### # # #",
-    "#   #   #   #   #   #",
-    "### # ##### # ##### #",
-    "#   #     # #     # #",
-    "# ####### # ##### # #",
-    "#       # #     #   #",
-    "# ##### # ##### ### #",
-    "#     #       #    G#",
+    "#S                  #",
+    "# ### ###### ########",
+    "# #       #         #",
+    "# # ## ## # #########",
+    "# # #   # #       # #",
+    "# # # # # ### ### ###",
+    "# # # # #       # # #",
+    "# # # # ###  ## # # #",
+    "# # # #         #   #",
+    "# # # # #### ########",
+    "# #                G#",
     "#####################"
 ]
 
@@ -39,13 +39,13 @@ def find(char):
 # function to solve game maze
 def solveMaze(start, goal, solverBFS):
     # game cells to traverse
-    todo = [start]
+    todo = deque([start]) if solverBFS else [start]
     # store traversed cells
     parent = {start: None}
     # keep running as long there are unvisited nodes
     while todo:
         # pop from index 0 or pop from end (BFS, DFS) respectively
-        current = todo.pop(0) if solverBFS else todo.pop()
+        current = todo.popleft() if solverBFS else todo.pop()
         if (current == goal):
             break
         # check all rows and columns
