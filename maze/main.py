@@ -2,13 +2,19 @@ from collections import deque
 
 # game maze
 game_maze = [
-    "###########",
-    "#S  #     #",
-    "# # # ### #",
-    "# #   #   #",
-    "# ##### # #",
-    "#     #  G#",
-    "###########"
+    "#####################",
+    "#S  #       #       #",
+    "# # # ##### # ##### #",
+    "# #   #   #   #   # #",
+    "# ##### # ##### # # #",
+    "#   #   #   #   #   #",
+    "### # ##### # ##### #",
+    "#   #     # #     # #",
+    "# ####### # ##### # #",
+    "#       # #     #   #",
+    "# ##### # ##### ### #",
+    "#     #       #    G#",
+    "#####################"
 ]
 
 # game moves in dictionary
@@ -45,13 +51,13 @@ def solveMaze(start, goal, solverBFS):
         # check all rows and columns
         for dr, dc in game_moves.values():
             # neigboring coordinate
-            next = (current[0] + dr, current[1] + dc)
+            nxt = (current[0] + dr, current[1] + dc)
             # move if neigbor not visited yet
-            if (game_maze[next[0]][next[1]] != "#" and next not in parent):
+            if (game_maze[nxt[0]][nxt[1]] != "#" and nxt not in parent):
                 # record current cell
-                parent[next] = current
+                parent[nxt] = current
                 # cell to be visited add
-                todo.append(next)
+                todo.append(nxt)
     # moves
     path = []
     # move backward till none reached
@@ -83,7 +89,7 @@ player = start
 # game loop
 while True:
     show(player)
-    key = input("\nMove [w, a, s, d], b= BFS, f=DFS, q=Quit").lower()
+    key = input("\nMove [w, a, s, d], b=BFS, f=DFS, q=Quit:\n").lower()
     if (key == "q"):
         break
     # solver if player is unable to solve
@@ -91,7 +97,7 @@ while True:
         path = solveMaze(player, goal, solverBFS=(key == "b"))
         print(f"\nPath found in: {len(path) - 1} steps")
         show(player, path)
-        input("\nPress enter...")
+        input("\nPress enter...\n")
     # game moves
     elif (key in game_moves):
         r, c = player[0] + game_moves[key][0], player[1] + game_moves[key][1]
