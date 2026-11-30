@@ -4,6 +4,7 @@ from tkinter import ttk
 import random
 # import sorting algorithms
 from bubbleSort import bubble_sort
+from mergeSort import merge_sort
 
 # application initialize
 root = Tk()
@@ -19,6 +20,9 @@ data = []
 # function to draw canvas
 def drawData(data, colorArray):
     canvas.delete("all")
+    if not data:
+        root.update()
+        return
     # vertical bars
     # pading
     offset = 30
@@ -28,7 +32,8 @@ def drawData(data, colorArray):
     bar_width = use_width / len(data)
     spacing = min(4, bar_width * 0.2)
     # scaling values to (0, 1)
-    normalizedData = [i / max(data) for i in data]
+    max_val = max(data) or 1
+    normalizedData = [i / max_val for i in data]
     for i, height in enumerate(normalizedData):
         # left, top, right and bottom coordinates
         x0 = offset + i * bar_width + spacing / 2
@@ -57,9 +62,12 @@ def generate():
 # function to chose algorithms that appear in menu
 def startAlgorithm():
     global data
-    if not data: return
+    if not data: 
+        return
     if (algoMenu.get() == "Bubble Sort"):
         bubble_sort(data, drawData, speedScale.get())
+    elif (algoMenu.get() == "Merge Sort"):
+        merge_sort(data, drawData, speedScale.get())
     drawData(data, ["green" for x in range(len(data))])
 
 # frame container
