@@ -2,6 +2,8 @@
 from tkinter import *
 from tkinter import ttk
 import random
+# import sorting algorithms
+from bubbleSort import bubble_sort
 
 # application initialize
 root = Tk()
@@ -19,6 +21,7 @@ def drawData(data, colorArray):
     canvas.delete("all")
     # vertical bars
     # pading
+    offset = 30
     c_width = 600
     c_height = 300
     use_width = c_width - 2 * offset
@@ -56,7 +59,7 @@ def startAlgorithm():
     global data
     if not data: return
     if (algoMenu.get() == "Bubble Sort"):
-        bubbleSort(data, drawData, speedScale.get())
+        bubble_sort(data, drawData, speedScale.get())
     drawData(data, ["green" for x in range(len(data))])
 
 # frame container
@@ -77,7 +80,7 @@ speedScale.grid(row=0, column=2, padx=5, pady=5)
 # action start button
 Button(frameUI, text="Start", command=startAlgorithm, bg="green").grid(row=0, column=3, padx=5, pady=5)
 # slider for array length
-sizeEntry = Scale(frameUI, from_=3, to=25, resolution=1, orient=HORIZONTAL, label="Data Size")
+sizeEntry = Scale(frameUI, from_=3, to=25, resolution=1, orient=HORIZONTAL, label="Array Size")
 sizeEntry.grid(row=1, column=0, padx=5, pady=5)
 # slider for lower limit (0, 10)
 minEntry = Scale(frameUI, from_=0, to=10, resolution=1, orient=HORIZONTAL, label="Min Value")
