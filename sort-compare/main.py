@@ -70,7 +70,7 @@ canvas = Canvas(root, width=600, height=300, bg="white")
 canvas.grid(row=1, column=0, padx=10, pady=5)
 # label for algorithm menu 
 Label(frameUI, text="Algorithm", bg="grey").grid(row=0, column=0, padx=5, pady=5, sticky=W)
-algoMenu = ttk.Combobox(frameUI, textvariable=selected_algo, values=["Bubble Sort"])
+algoMenu = ttk.Combobox(frameUI, textvariable=selected_algo, values=["Bubble Sort", "Merge Sort"])
 algoMenu.grid(row=0, column=1, padx=5, pady=5)
 # select first option in values list
 algoMenu.current(0)
