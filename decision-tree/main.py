@@ -33,7 +33,7 @@ def classCounts(rows):
 
 # function to check whether value numeric or float
 def isNumeric(value):
-    return isinstance(value, (, float)) and not isinstance(value, bool)
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 # class for single decision tree 
 class Question:
