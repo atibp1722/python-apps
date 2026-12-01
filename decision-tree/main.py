@@ -105,3 +105,106 @@ print("Info gain on sunny "+str(infoGain(true_rows, false_rows, current_uncertai
 # test on rainy
 true_rows, false_rows = partition(training_data, Question(0, "Rainy"))
 print("Info gain on rainy "+str(infoGain(true_rows, false_rows, current_uncertainty)))
+
+# find best split after seraching all having best info gain score
+def findBestSplit(rows):
+    # current best gain
+    best_gain = 0
+    best_question = None
+    current_uncertainty = gini(rows)
+    n_features = len(rows[0]) - 1
+    # loop over all features
+    for col in range(n_features):
+        values = set([row[col] for row in rows])
+        # tes all unqiue values
+        for val in values:
+            question = Question(col, val)
+            true_rows, false_rows = partition(rows, question)
+            # split into matching and non-matching
+            if (len(true_rows) == 0 or len(false_rows) == 0):
+                continue
+            # calculate gain 
+            gain = infoGain(true_rows, false_rows, current_uncertainty)
+            # update if match or exceed threshold
+            if (gain >= best_gain):
+                best_gain, best_question = gain, question
+    return best_gain, best_question
+
+# class for leaf node
+class Leaf:
+    # initialize constructor with row labels
+    def __init__(self, rows):
+        self.predictions = classCounts(rows)
+
+# class for splitting into true or false
+class DecisionNode:
+    # initialize constructor with true and false 
+    def __init__(self, question, true_branch, false_branch):
+        self.question = question
+        self.true_branch = true_branch
+        self.false_branch = false_branch
+
+# function to build a decision tree
+def buildDecisionTree(rows):
+    # find best gain
+    gain, question = findBestSplit(rows)
+    # no impurity base case
+    if (gain == 0):
+        return Leaf(rows)
+    true_rows, false_rows = partition(rows, question)
+    # build true and false branch
+    true_branch = buildDecisionTree(true_rows)
+    false_branch = buildDecisionTree(false_rows)
+    return DecisionNode(question, true_branch, false_branch)
+
+# function to print tree 
+def printDecisionTree(node, spacing=""):
+    if (isinstance(node, Leaf)):
+        print(spacing + "Predict: " + str(printLeaf(node.predictions)))
+        return
+    print(spacing + str(node.question))
+    # label true and false branch
+    print(spacing + "--> True:")
+    printDecisionTree(node.true_branch, spacing + " ")
+    print(spacing + "--> False:")
+    printDecisionTree(node.false_branch, spacing + " ")
+
+# function to follow true or false branch
+def classify(row, node):
+    if (isinstance(node, Leaf)):
+        return node.predictions
+    # follow true branch
+    if (node.question.match(row)):
+        return classify(row, node.true_branch)
+    # follow false branch
+    else:
+        return classify(row, node.false_branch)
+
+# function to print integer values for node
+def printLeaf(counts):
+    total = sum(counts.values()) * 1.0
+    prob = {}
+    # loop over to calculate percentage of each label
+    for lbl in counts.keys():
+        prob[lbl] = str(int(counts[lbl] / total * 100)) + "%"
+    return prob
+
+# train and show decision tree
+bdt = buildDecisionTree(training_data)
+print(bdt)
+
+# test data for model
+test_data = [
+    ["Sunny", 28, "Read"],
+    ["Cloudy", 30, "Swim"],
+    ["Sunny", 33, "Swim"],
+    ["Rainy", 8, "Read"],
+    ["Cloudy", 26, "Hike"],
+    ["Windy", 14, "Read"],
+    ["Snowy", -12, "Ski"],
+    ["Snowy", -1, "Read"]
+]
+
+# show actual and predicted values
+for row in test_data:
+    print("Actual: %s. Predicted: %s" % (row[-1], printLeaf(classify(row, bdt))))
