@@ -33,7 +33,7 @@ def classCounts(rows):
 
 # function to check whether value numeric or float
 def isNumeric(value):
-    return isinstance(value, int) or isinstance(value, float)
+    return isinstance(value, (, float)) and not isinstance(value, bool)
 
 # class for single decision tree 
 class Question:
@@ -78,13 +78,16 @@ def partition(rows, question):
 # function to calculate gini impurity
 # 0 means same label 
 def gini(rows):
+    if (not rows):
+        return 0.0
     # count label occurence in rows
     counts = classCounts(rows)
-    impurity = 1
+    impurity = 1.0
+    total = float(len(rows))
     # loop over all labels
     for lbl in counts:
         # rows with label
-        lbl_prob = counts[lbl] / float(len(rows))
+        lbl_prob = counts[lbl] / total
         # penalize mixed groups
         # if all belong to one label then it has 0 impurity
         impurity -= lbl_prob ** 2
@@ -92,7 +95,10 @@ def gini(rows):
 
 # function to calculate inforamtion gain
 def infoGain(left, right, current_uncertainty):
-    p = float(len(left)) / (len(left) + len(right))
+    total = len(left) + len(right)
+    if (total == 0):
+        return 0.0
+    p = len(left) / float(total)
     # decrease impurity from left and right
     return current_uncertainty -(p * gini(left) + (1 - p) * gini(right))
 
@@ -126,7 +132,7 @@ def findBestSplit(rows):
             # calculate gain 
             gain = infoGain(true_rows, false_rows, current_uncertainty)
             # update if match or exceed threshold
-            if (gain >= best_gain):
+            if (gain > best_gain):
                 best_gain, best_question = gain, question
     return best_gain, best_question
 
@@ -191,7 +197,7 @@ def printLeaf(counts):
 
 # train and show decision tree
 bdt = buildDecisionTree(training_data)
-print(bdt)
+printDecisionTree(bdt)
 
 # test data for model
 test_data = [
