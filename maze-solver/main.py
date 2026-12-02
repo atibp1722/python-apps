@@ -82,10 +82,42 @@ class Cell:
         if (left and not left.visited):
             neighbors.append(left)
         return choice(neighbors) if neighbors else False
+
+# function to remove wall between current and next cell
+def removeWalls(current, next):
+    # horizontal difference
+    dx = current.x - next.x
+    # check whether cells horizontally next to each other
+    if (dx == 1):
+        # remove current left
+        # remove next right
+        current.walls["left"] = False
+        next.walls["right"] = False
+    elif (dx == -1):
+        # remove current right
+        # remove cuurent left
+        current.walls["right"] = False
+        next.walls["left"] = False
+    # vertical difference
+    dy = current.y - next.y
+    # check whether cells vertically next to each other
+    if (dy == 1):
+        # remove current top
+        # remove next botom
+        current.walls["top"] = False
+        next.walls["bottom"] = False
+    elif (dy == -1):
+        # remove current bottom
+        # remove current top
+        current.walls["bottom"] = False
+        next.walls["top"] = False
+    
 # create cell grid
 grid_cells = [Cell(col, row) for row in range(rows) for col in range(cols)]
 # start at index[0, 0]
 current_cell = grid_cells[0]
+# initialize empty stack
+stack = []
 
 # game loop
 while True:
@@ -104,5 +136,18 @@ while True:
     current_cell.drawCurrentCell()
     # pick unvisisted neighbor
     next_cell = current_cell.checkNeighbors()
+    # check cell visited or not
+    if (next_cell):
+        next_cell.visited = True
+        # remove wall between cells
+        removeWalls(current_cell, next_cell)
+        # add to stack for backtracking
+        stack.append(current_cell)
+        # move current cell
+        current_cell = next_cell
+    # dead end reached
+    elif (stack):
+        # visit latest cell
+        current_cell = stack.pop()
     pygame.display.flip()
-    clock.tick(30)
+    clock.tick(5)
