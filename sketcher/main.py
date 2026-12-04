@@ -86,3 +86,51 @@ def moveCursor(cmd):
         return
     # use reverse direction so that lines meet
     canvas.setdefault((cursorX, cursorY), set()).add(reverse[cmd])
+
+# indefinitely running game loop
+while True:
+    # show the canvas grid with cursor at (0, 0)
+    print(getCanvasString(canvas, cursorX, cursorY))
+    print("[W, A, S, D] to move, H for help, C to clear, F to save, RUN <moves> or QUIT")
+    user_input = input("> ").upper()
+    # when user wants to quit
+    if (user_input == "QUIT"):
+        print("Exiting app now...")
+        sys.exit()
+    # user wants to see help options
+    elif (user_input == "H"):
+        print("[W, A, S, D] moves the cursor.")
+        print("Type direction string and use RUN to auto draw.")
+        print("F saves the drawing.")
+        input("Press enter to continue...")
+    # user wants to clear canvas
+    elif (user_input == "C"):
+        # reset canvas with cursor
+        canvas = {}
+        moves.append("C")
+    # save user entered commands to a file
+    elif (user_input == "F"):
+        # try block for file handling
+        try:
+            print("Type file name to save: ")
+            filename = input("> ")
+            # add file extension
+            if (not filename.endswith(".txt")):
+                filename += ".txt"
+            # open file and write the user entered commands
+            with open(filename, "w", encoding="utf-8") as file:
+                file.write("".join(moves) + "\n")
+                file.write(getCanvasString(canvas, None, None))
+        # catch any errors
+        except Exception as e:
+            print(f"Sorry, not able to save file. {e}")
+    # user wants to execute bulk commands
+    elif (user_input.startswith("RUN ")):
+        # ignore first 4 values
+        for cmd in user_input[4:]:
+            moveCursor(cmd)
+        continue
+    # single direction move instance
+    else:
+        for cmd in user_input:
+            moveCursor(cmd)
