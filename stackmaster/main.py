@@ -106,4 +106,115 @@ class GameStack:
     # method to show top brick
     def peek(self):
         return self.stack[self.initSize - 1]
-    
+    # method to push bricks to stack
+    def pushToStack(self):
+        global brickW, score
+        # old and new game brick
+        b = self.stack[self.initSize - 2]
+        b2 = self.stack[self.initSize - 1]
+        # brick lies on left and overlap left edge
+        if (b2.x <= b.x and not (b2.x + b2.w < b.x)):
+            # align new block with old 
+            self.stack[self.initSize - 1].w = self.stack[self.initSize - 1].x + self.stack[initSize - 1].w - b.x
+            self.stack[self.initSize - 1].x = b.x
+            # clamp so width not esceeded
+            if (self.stack[self.initSize - 1].w > b.w):
+                self.stack[self.initSize - 1].w  = b.w
+            # new brick in position
+            self.stack[self.initSize - 1].speed = 0
+            score += 1
+        # brick left edge lies on horizontal span
+        elif (b.x <= b2.x <= b.x + b.w):
+            # trim exceeding and stop movement
+            self.stack[self.initSize - 1].w  = b.x + b.w - b2.x
+            self.stack[initSize - 1].speed = 0
+            score += 1
+        # game is over
+        else:
+            gameOver()
+        # make space for new bricks
+        for i in range(self.initSize):
+            self.stack[i].y += brickH
+        brickW = self.stack[self.initSize - 1].w
+
+# function for game over display
+def gameOver():
+    # game over loop
+    over = True
+    # related text and frame
+    font = pygame.font.SysFont("Arial", 60)
+    text = font.render("Game Over!!", True, white)
+    textRect = text.get_rect()
+    textRect.center = (width / 2, height / 2 - 80)
+    # game over loop 
+    while over:
+        # events on game ove screen
+        for event in pygame.event.get():
+            # quit close window
+            if (event.type == pygame.QUIT):
+                close()
+            # q quits game
+            if (event.type == pygame.KEYDOWN):
+                if (event.key == pygame.K_q):
+                    close()
+                # r restarst game
+                if (event.key == pygame.K_r):
+                    gameLoop()
+            if (event.type == pygame.MOUSEBUTTONDOWN):
+                gameLoop()
+        # game over text display
+        display.blit(text, textRect)
+        pygame.display.update()
+        clock.tick()
+
+# function to display current game score
+def showScore():
+    font = pygame.font.SysFont("Arial", 30)
+    text = font.render("Score: " + str(score), True, white)
+    display.blit(text, (10, 10))
+
+# function to close game and exit window
+def close():
+    pygame.quit()
+    sys.exit()
+
+# function for gameplay loop
+def gameLoop():
+    global brickW, brickH, score, colorIndex, speed
+    # set game variables
+    playing = True
+    brickH = 10
+    brickW = 100
+    colorIndex = 0
+    speed = 3
+    score = 0
+    # create object of game stack
+    # call method to add new game brick
+    gmStk = GameStack()
+    gmStk.addNewBrick()
+    # gameplay loop
+    while playing:
+        for event in pygame.event.get():
+            if (event.type == pygame.QUIT):
+                close()
+            if (event.type == pygame.KEYDOWN):
+                if (event.key == pygame.K_q):
+                    close()
+                if (event.key == pygame.K_r):
+                    gameLoop()
+            # place game brick 
+            # new game brick created
+            if (event.type == pygame.MOUSEBUTTONDOWN):
+                stack.pushToStack()
+                stack.addNewBrick()
+        # game display
+        display.fill(background_clr)
+        # move and show brick
+        stack.move()
+        stack.show()
+        showScore()
+        # refresh game screen 
+        pygame.display.update()
+        clock.tick(60)
+
+gameLoop()
