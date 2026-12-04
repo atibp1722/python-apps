@@ -1,0 +1,109 @@
+# porgram libraries
+import pygame, sys, random
+# initialize pygame
+pygame.init()
+
+# game window height and width
+height = 500
+width = 500
+display = pygame.display.set_mode((height, width))
+clock = pygame.time.Clock()
+
+# game colors
+background_clr = (23, 32, 42)
+white = (236, 240, 241)
+# game brick colors
+colors = [(120, 40, 31), (148, 49, 38), (176, 58, 46), (203, 67, 53), (231, 76, 60), (236, 112, 99), (241, 148, 138), (245, 183, 177), (250, 219, 216), (253, 237, 236),
+        (254, 249, 231), (252, 243, 207), (249, 231, 159), (247, 220, 111), (244, 208, 63), (241, 196, 15), (212, 172, 13), (183, 149, 11), (154, 125, 10), (125, 102, 8),
+        (126, 81, 9), (156, 100, 12), (185, 119, 14), (202, 111, 30), (214, 137, 16), (243, 156, 18), (245, 176, 65), (248, 196, 113),(250, 215, 160), (253, 235, 208), (254, 245, 231),
+        (232, 246, 243), (162, 217, 206), (162, 217, 206),
+        (115, 198, 182), (69, 179, 157), (22, 160, 133),
+        (19, 141, 117), (17, 122, 101), (14, 102, 85),
+        (11, 83, 69),
+        (21, 67, 96), (26, 82, 118), (31, 97, 141),
+        (36, 113, 163), (41, 128, 185), (84, 153, 199),
+        (127, 179, 213), (169, 204, 227), (212, 230, 241),
+        (234, 242, 248),
+        (251, 238, 230), (246, 221, 204), (237, 187, 153),
+        (229, 152, 102), (220, 118, 51), (211, 84, 0),
+        (186, 74, 0), (160, 64, 0), (135, 54, 0),
+        (110, 44, 0)
+    ]
+# track current color
+colorIndex = 0
+
+# game brick height and width
+brickH = 10
+brickW = 100
+# game score and speed
+score = 0
+speed = 3
+
+# class for single game brick
+class Brick:
+    # initialize constructor with parameters
+    def __init__(self, x, y, color, speed):
+        self.x = x
+        self.y = y
+        self.w = brickW
+        self.h = brickH
+        self.color = colors
+        self.speed = speed
+    # method to draw game brick
+    def draw(self):
+        pygame.draw.rect(display, self.color, (self.x, self.y, self.w, self.h))
+    # method to move game brick on screen
+    def move(self):
+        # move horizontally
+        self.x += self.speed
+        # if reach right edge reverse direction
+        if (self.x > width):
+            self.speed *= -1
+        # if reach left edge reverse direction
+        if (self.x + self.w < 1):
+            self.speed *= -1
+
+# class to manage entire game stack
+class GameStack:
+    # initialize constructor
+    def __init__(self):
+        global colorIndex
+        self.stack = []
+        self.initSize = 25
+        # iterate to create game stack from bottom
+        for i in range(self.initSize):
+            newBrick = Brick(width / 2 - brickW / 2, height - (i + 1) * brickH, colors[colorIndex], 0)
+            # assign next color to brick
+            colorIndex += 1
+            # add brick to stack
+            self.stack.append(newBrick)
+    # method to show all bricks on stack
+    def show(self):
+        for i in range(self.initSize):
+            self.stack[i].draw()
+    # method to move brick
+    def move(self):
+        for i in range(self.initSize):
+            self.stack[i].move()
+    # method to add new brick on top of exisitng brick
+    def addNewBrick(self):
+        global colorIndex, speed
+        if (colorIndex >= len(colors)):
+            colorIndex = 0
+        y = self.peek().y
+        # game spped based on score
+        if (score > 50):
+            speed += 0
+        elif (score%5 == 0):
+            speed += 1
+        newBrick = Brick(width, y - brickH, colors[colorIndex], speed)
+        # move to next color
+        # increase brick count
+        colorIndex += 1
+        self.initSize += 1
+        # add new brick to stack
+        self.stack.append(newBrick)
+    # method to show top brick
+    def peek(self):
+        return self.stack[self.initSize - 1]
+    
