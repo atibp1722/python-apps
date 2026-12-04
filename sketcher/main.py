@@ -35,9 +35,9 @@ line_chars = {
 }
 
 # canvas height, with some spacing
-cnv_height, cnv_width = shutil.get_terminal_size()
-cnv_height -= 5
-cnv_width -= 1 
+cnv_rows, cnv_cols = shutil.get_terminal_size()
+cnv_height = max(10, cnv_rows - 5)
+cnv_width = max(10, cnv_cols - 1) 
 
 canvas = {}
 # current poistion (0, 0)
@@ -66,25 +66,22 @@ def getCanvasString(canvasData, cx, cy):
 def moveCursor(cmd):
     global cursorX
     global cursorY
-    if (cmd not in reverse):
-        return
-    moves.append(cmd)
-
-    if not canvas:
-        canvas[(cursorX, cursorY)] = {cmd, reverse[cmd]}
-    canvas([cursorX, cursorY]).add(cmd)
+    nxtX, nxtY = cursorX, cursorY
     # cursor boundary
     if (cmd == "W" and cursorY > 0):
-        cursorY -= 1
+        nxtY -= 1
     elif (cmd == "S" and cursorY < cnv_height - 1):
-        cursorY += 1
+        nxtY += 1
     elif (cmd == "A" and cursorX > 0):
-        cursorX -= 1
+        nxtX -= 1
     elif (cmd == "D" and cursorX < cnv_width - 1):
-        cursorX += 1
+        nxtX += 1
     else: 
         return
+    moves.append(cmd)
     # use reverse direction so that lines meet
+    canvas.setdefault((cursorX, cursorY), set()).add(cmd)
+    cursorX, cursorY = nxtX, nxtY
     canvas.setdefault((cursorX, cursorY), set()).add(reverse[cmd])
 
 # indefinitely running game loop
@@ -112,8 +109,10 @@ while True:
     elif (user_input == "F"):
         # try block for file handling
         try:
-            print("Type file name to save: ")
-            filename = input("> ")
+            print("Type file name to save: ").strip()
+            if not filename:
+                print("Filename canot be empty.")
+                continue
             # add file extension
             if (not filename.endswith(".txt")):
                 filename += ".txt"
