@@ -123,8 +123,9 @@ class GameStack:
         # brick lies on left and overlap left edge
         if (b2.x <= b.x and not (b2.x + b2.w < b.x)):
             # align new block with old 
-            b2.w = self.stack[self.initSize - 1].x + self.stack[self.initSize - 1].w - b.x
-            self.stack[self.initSize - 1].x = b.x
+            right_edge = min(b2.x + b2.w, b.x + b.w)
+            b2.x = b.x
+            b2.w = right_edge - b2.x
             # clamp so width not esceeded
             if (self.stack[self.initSize - 1].w > b.w):
                 self.stack[self.initSize - 1].w  = b.w
@@ -175,7 +176,7 @@ def gameOver():
         # game over text display
         display.blit(text, textRect)
         pygame.display.update()
-        clock.tick()
+        clock.tick(60)
 
 # function to display current game score
 def showScore():
@@ -229,4 +230,6 @@ def gameLoop():
         pygame.display.update()
         clock.tick(60)
 
-gameLoop()
+
+while True:
+    gameLoop()
