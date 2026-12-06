@@ -57,11 +57,14 @@ class Brick:
         # move horizontally
         self.x += self.speed
         # if reach right edge reverse direction
-        if (self.x > width):
-            self.speed *= -1
+        if (self.x + self.w >= width):
+            # keep inside game window boundary
+            self.x = width - self.w
+            self.speed = -abs(self.speed)
         # if reach left edge reverse direction
-        if (self.x + self.w < 1):
-            self.speed *= -1
+        elif (self.x <= 0):
+            self.x = 0
+            self.speed = abs(self.speed)
 
 # class to manage entire game stack
 class GameStack:
@@ -98,7 +101,10 @@ class GameStack:
             speed += 0
         elif (score%5 == 0):
             speed += 1
-        newBrick = Brick(width, y - brickH, colors[colorIndex], speed)
+        # uniform speed change
+        start_x = 0 if random.choice([True, False]) else width - brickW
+        move_speed = speed if start_x == 0 else -speed
+        newBrick = Brick(start_x, y - brickH, colors[colorIndex], move_speed)
         # move to next color
         # increase brick count
         colorIndex += 1
