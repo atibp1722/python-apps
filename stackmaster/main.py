@@ -72,7 +72,7 @@ class GameStack:
     def __init__(self):
         global colorIndex
         self.stack = []
-        self.initSize = 25
+        self.initSize = 1
         # iterate to create game stack from bottom
         for i in range(self.initSize):
             if (colorIndex >= len(colors)):
@@ -99,7 +99,7 @@ class GameStack:
         # game spped based on score
         if (score > 50):
             speed += 0
-        elif (score%5 == 0):
+        elif (score > 0 and score%5 == 0):
             speed += 1
         # uniform speed change
         start_x = 0 if random.choice([True, False]) else width - brickW
@@ -123,7 +123,7 @@ class GameStack:
         # brick lies on left and overlap left edge
         if (b2.x <= b.x and not (b2.x + b2.w < b.x)):
             # align new block with old 
-            b2.w = self.stack[self.initSize - 1].x + self.stack[initSize - 1].w - b.x
+            b2.w = self.stack[self.initSize - 1].x + self.stack[self.initSize - 1].w - b.x
             self.stack[self.initSize - 1].x = b.x
             # clamp so width not esceeded
             if (self.stack[self.initSize - 1].w > b.w):
@@ -134,16 +134,18 @@ class GameStack:
         # brick left edge lies on horizontal span
         elif (b.x <= b2.x <= b.x + b.w):
             # trim exceeding and stop movement
-            self.stack[self.initSize - 1].w  = b.x + b.w - b2.x
+            self.stack[self.initSize - 1].w = b.x + b.w - b2.x
             b2.speed = 0
             score += 1
         # game is over
         else:
             gameOver()
+            return False
         # make space for new bricks
         for i in range(self.initSize):
             self.stack[i].y += brickH
         brickW = self.stack[self.initSize - 1].w
+        return True
 
 # function for game over display
 def gameOver():
@@ -167,9 +169,9 @@ def gameOver():
                     close()
                 # r restarst game
                 if (event.key == pygame.K_r):
-                    gameLoop()
+                    over = False
             if (event.type == pygame.MOUSEBUTTONDOWN):
-                gameLoop()
+                over = False
         # game over text display
         display.blit(text, textRect)
         pygame.display.update()
@@ -209,12 +211,14 @@ def gameLoop():
                 if (event.key == pygame.K_q):
                     close()
                 if (event.key == pygame.K_r):
-                    gameLoop()
+                    playing = False
             # place game brick 
             # new game brick created
             if (event.type == pygame.MOUSEBUTTONDOWN):
-                gmStk.pushToStack()
-                gmStk.addNewBrick()
+                if (gmStk.pushToStack()):
+                    gmStk.addNewBrick()
+                else: 
+                    playing = False
         # game display
         display.fill(background_clr)
         # move and show brick
