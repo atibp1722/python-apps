@@ -47,7 +47,7 @@ class Brick:
         self.y = y
         self.w = brickW
         self.h = brickH
-        self.color = colors
+        self.color = color
         self.speed = speed
     # method to draw game brick
     def draw(self):
@@ -72,6 +72,8 @@ class GameStack:
         self.initSize = 25
         # iterate to create game stack from bottom
         for i in range(self.initSize):
+            if (colorIndex >= len(colors)):
+                colorIndex = 0
             newBrick = Brick(width / 2 - brickW / 2, height - (i + 1) * brickH, colors[colorIndex], 0)
             # assign next color to brick
             colorIndex += 1
@@ -115,7 +117,7 @@ class GameStack:
         # brick lies on left and overlap left edge
         if (b2.x <= b.x and not (b2.x + b2.w < b.x)):
             # align new block with old 
-            self.stack[self.initSize - 1].w = self.stack[self.initSize - 1].x + self.stack[initSize - 1].w - b.x
+            b2.w = self.stack[self.initSize - 1].x + self.stack[initSize - 1].w - b.x
             self.stack[self.initSize - 1].x = b.x
             # clamp so width not esceeded
             if (self.stack[self.initSize - 1].w > b.w):
@@ -127,7 +129,7 @@ class GameStack:
         elif (b.x <= b2.x <= b.x + b.w):
             # trim exceeding and stop movement
             self.stack[self.initSize - 1].w  = b.x + b.w - b2.x
-            self.stack[initSize - 1].speed = 0
+            b2.speed = 0
             score += 1
         # game is over
         else:
@@ -205,13 +207,13 @@ def gameLoop():
             # place game brick 
             # new game brick created
             if (event.type == pygame.MOUSEBUTTONDOWN):
-                stack.pushToStack()
-                stack.addNewBrick()
+                gmStk.pushToStack()
+                gmStk.addNewBrick()
         # game display
         display.fill(background_clr)
         # move and show brick
-        stack.move()
-        stack.show()
+        gmStk.move()
+        gmStk.show()
         showScore()
         # refresh game screen 
         pygame.display.update()
