@@ -79,3 +79,59 @@ class DecisionTree:
                     split_index = feat_idx
                     split_threshold = thr
         return split_index, split_threshold
+    # method for information gain
+    def informationGain(self, y, X_column, threshold):
+        #entropy of root node
+        root_entropy = self.entropy(y)
+        # split left and right index by threshold
+        left_index = self.split(X_column, threshold)
+        right_index = self.split(X_column, threshold)
+        # check and avoid empty sub trees
+        if (len(left_index) == 0 or len(right_index) == 0):
+            return 0
+        # total samples in node
+        smpl = len(y)
+        # sample in left and right sub tree
+        smpl_left = len(left_index)
+        smpl_right = len(right_index)
+        # entropy of left and right sub tree
+        entropy_left = self.entropy(y[left_index])
+        entropy_right = self.entropy(y[right_index])
+        # average entropy of left and right sub trees
+        child_entropy = (node_left / smpl) * entropy_left + (node_right / smpl) * entropy_right
+        # entropy value after split
+        info_gain = root_entropy - child_entropy
+        return info_gain
+    # method to split left and right index
+    def split(self, X_column, split_threshold):
+        # 1D left and right sub tree
+        left_index = np.argwhere(X_column <= split_threshold).flatten()
+        right_index = np.argwhere(X_column > split_threshold).flatten()
+        return left_index, right_index
+    # method to calculate entropy value
+    def entropy(self, y):
+        # no of non negative labels
+        hist = np.bincount(y)
+        # convert to probability score
+        ps = hist/ len(y)
+        return -np.sum([p * np.log(p) for p in ps if p > 0])
+    # method for most commonly occuring label
+    def mostCommonLabel(self, y):
+        # count label frequency
+        counter = Counter(y)
+        # get having highest frequency count
+        value = counter.most_common(1)[0][0]
+        return value
+    # method to make predictions
+    def predict(self, X):
+        return np.array([self.treeTraversal(x, self.root) for x in X])
+    # method for tree traversal for predictions
+    def treeTraversal(self, x, node):
+        # node has predicted value
+        if (node.isLeafNode()):
+            return node.value
+        # traverse left sub tree based on threshold
+        if (x[node.feature] <= node.threshold):
+            return self.treeTraversal(x, node.left)
+        # traverse right sub tree
+        return self.treeTraversal(x, node.right)
