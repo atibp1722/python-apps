@@ -33,7 +33,7 @@ class DecisionTree:
     # method to fit into model
     def fit(self, X, y):
         # use all features if feature not
-        self.n_features = X.shape[1] if not self.features else min(X.shape[1], self.n_features)
+        self.n_features = X.shape[1] if not self.n_features else min(X.shape[1], self.n_features)
         # build decision tree
         self.root = self.growTree(X, y)
     # method to build tree
@@ -52,8 +52,7 @@ class DecisionTree:
         # best features and thresholds
         best_feature, best_threshold = self.bestSplit(X, y, feature_index)
         # divide into left and right sub trees
-        left_index = self.split(X[:, best_feature], best_threshold)
-        right_index = self.split(X[:, best_feature], best_threshold)
+        left_index, right_index = self.split(X[:, best_feature], best_threshold)
         # grow the left and right sub trees
         left = self.growTree(X[left_index, :], y[left_index], depth + 1) 
         right = self.growTree(X[right_index, :], y[right_index], depth + 1)
@@ -84,8 +83,7 @@ class DecisionTree:
         #entropy of root node
         root_entropy = self.entropy(y)
         # split left and right index by threshold
-        left_index = self.split(X_column, threshold)
-        right_index = self.split(X_column, threshold)
+        left_index, right_index = self.split(X_column, threshold)
         # check and avoid empty sub trees
         if (len(left_index) == 0 or len(right_index) == 0):
             return 0
@@ -98,7 +96,7 @@ class DecisionTree:
         entropy_left = self.entropy(y[left_index])
         entropy_right = self.entropy(y[right_index])
         # average entropy of left and right sub trees
-        child_entropy = (node_left / smpl) * entropy_left + (node_right / smpl) * entropy_right
+        child_entropy = (smpl_left / smpl) * entropy_left + (smpl_right / smpl) * entropy_right
         # entropy value after split
         info_gain = root_entropy - child_entropy
         return info_gain
