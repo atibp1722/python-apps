@@ -10,7 +10,7 @@ def checkWinner(board, player):
     # winning symbol on each game row 
     for a, b, c in win:
         # check for three in a row
-        if (board[x] == player and board[b] == player and board[c] == player):
+        if (board[a] == player and board[b] == player and board[c] == player):
             return True
     return False
 
