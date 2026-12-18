@@ -97,10 +97,120 @@ class TraversalVisualizer:
 
     # method to make connection downward
     def makeConnectionDown(self, index1, index2):
-        pass
+        # get coordinates of the circle
+        first_coord = self.make_canvas.coords(self.total_circle[index1])
+        second_coord = self.make_canvas.coords(self.total_circle[index2])
+        # horiontal center of 1st and 2nd circle
+        line_startX = (first_coord[0] + first_coord[2]) / 2
+        line_endX = (second_coord[0] + second_coord[2]) / 2
+        # vertial center of 1st and 2nd circle
+        line_startY = (first_coord[1] + first_coord[3]) / 2
+        line_endY = (second_coord[1] + second_coord[3]) / 2
+        # draw line 
+        self.make_canvas.create_line(line_startX+10, line_startY-10, line_endX-10, line_endY+10, width=3)
     # method to make connection upward
     def makeConnectionUp(self, index1, index2):
-        pass
+        # get coordinates of the circle
+        first_coord = self.make_canvas.coords(self.total_circle[index1])
+        second_coord = self.make_canvas.coords(self.total_circle[index2])
+        # horiontal center of 1st and 2nd circle
+        line_startX = (first_coord[0] + first_coord[2]) / 2
+        line_endX = (second_coord[0] + second_coord[2]) / 2
+        # vertial center of 1st and 2nd circle
+        line_startY = (first_coord[1] + first_coord[3]) / 2
+        line_endY = (second_coord[1] + second_coord[3]) / 2
+        self.make_canvas.create_line(line_startX+12, line_startY+5, line_endX-12, line_endY-5, width=3)
     # method to store connections
-    def connectConnector(self, src, connectr1, connector2):
-        pass
+    def connectConnector(self, src, connector1, connector2):
+        temp = []
+        # add vertex to canvas index
+        temp.append(self.total_circle[src])
+        # check neighbor connections
+        if (connector1):
+            temp.append(self.total_circle[connector1])
+        if (connector2):
+            temp.append(self.total_circle[connector2])
+        # connection does not exist
+        else:
+            temp.append(None)
+        self.vertex_store.append(temp)
+    # method to implement binary search
+    def binarySearch(self, start, end, find_src):
+        while (start <= end):
+            # get middle element index
+            mid = int((start + end) / 2)
+            # soruce is middle index
+            if (self.vertex_store[mid][0] == find_src):
+                return self.vertex_store[mid]
+            # high value look at right sub-array
+            elif (self.vertex_store[mid][0] < find_src):
+                start = mid + 1
+            # look at left sub-array
+            else:
+                end = mid - 1
+        return -1
+    # method for bfs traversal
+    def bfsTraversal(self):
+        try:
+            # mark visited nodes
+            self.status["text"] = "Red: Visited"
+            self.queue_bfs.append(self.vertex_store[0][0])
+            while self.queue_bfs:
+                temp = self.binarySearch(0, 9, self.queue_bfs[0])
+                # check connection
+                if (temp != -1):
+                    # check whether neighbors exist for connection
+                    if (temp[1]):
+                        self.queue_bfs.append(temp[1])
+                    if (temp[2]):
+                        self.queue_bfs.append(temp[2])
+                # dequeue from front of queue
+                take_vertex = self.queue_bfs.pop(0)
+                print(take_vertex)
+                # fill the circle with red 
+                self.make_canvas.itemconfig(take_vertex, fill="red")
+                self.window.update()
+                time.sleep(0.3)
+            self.status["text"] = "All Nodes Visited"
+        # catch any errors
+        except:
+            print("Sorry, an error occured.")
+    # method for dfs traversal
+    def dfsTraversal(self):
+        try:
+            # mark visited nodes
+            self.status["text"] = "Blue: Visited"
+            # push vertex to stack
+            self.stack_dfs.append(self.vertex_store[0][0])
+            while self.stack_dfs:
+                # remove node from index[0]
+                take_vertex = self.stack_dfs.pop(0)
+                print(take_vertex)
+                # fill circle with blue
+                self.make_canvas.itemconfig(take_vertex, fill="blue")
+                self.window.update()
+                time.sleep(0.3)
+                temp = self.binarySearch(0, 9, take_vertex)
+                # check connection
+                if (temp != -1):
+                    # check whether neighbors exist
+                    if (temp[1]):
+                        self.stack_dfs.append(temp[1])
+                    if (temp[2]):
+                        self.stack_dfs.append(temp[2])
+            self.status["text"] = "All Nodes Visited"
+        except:
+            print("Sorry, an error occured")
+
+if __name__ == "__main__":
+    # root window
+    window = Tk()
+    window.title("Traversal Visualizer")
+    # window dimensions
+    window.geometry("500x600")
+    window.axsize(500, 600)
+    window.minsize(500, 600)
+    window.config(bg="orange")
+    # initialize traversal with canvas and nodes
+    TraversalVisualizer(window)
+    window.mainloop()
