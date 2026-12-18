@@ -9,7 +9,7 @@ from sklearn.model_selection import train_test_split
 from main import KNN
 
 # color palette
-cmap = ListedColormap(["#fb2e01", "#03396c", "#028900"])
+cmap = ListedColormap(["#fb2e01", "#83D7EA", "#028900"])
 
 # load iris dataset
 iris = datasets.load_iris()
