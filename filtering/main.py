@@ -164,7 +164,7 @@ def denormalize(rating):
     # map (-1, 1) to (min, max)
     return (((rating + 1) * (max_rating - min_rating)) / 2) + min_rating
 
-# method to make predictions
+# function to make predictions
 def makePrediction(username, movie):
     # normalized ratings
     num = 0
@@ -181,7 +181,7 @@ def makePrediction(username, movie):
         return 0
     return denormalize(num / den)
 
-# method to make recommendations
+# function to make recommendations
 def makeRecommendation(username, userRating):
     # movies to recommend to user
     recommend_list = []
