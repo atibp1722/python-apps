@@ -126,9 +126,12 @@ class TraversalVisualizer:
         # add vertex to canvas index
         temp.append(self.total_circle[src])
         # check neighbor connections
-        if (connector1):
+        if (connector1 is not None):
             temp.append(self.total_circle[connector1])
-        if (connector2):
+        # append to avoid index error
+        else:
+            temp.append(None)
+        if (connector2 is not None):
             temp.append(self.total_circle[connector2])
         # connection does not exist
         else:
@@ -184,7 +187,7 @@ class TraversalVisualizer:
             self.stack_dfs.append(self.vertex_store[0][0])
             while self.stack_dfs:
                 # remove node from index[0]
-                take_vertex = self.stack_dfs.pop(0)
+                take_vertex = self.stack_dfs.pop()
                 print(take_vertex)
                 # fill circle with blue
                 self.make_canvas.itemconfig(take_vertex, fill="blue")
@@ -208,7 +211,7 @@ if __name__ == "__main__":
     window.title("Traversal Visualizer")
     # window dimensions
     window.geometry("500x600")
-    window.axsize(500, 600)
+    window.maxsize(500, 600)
     window.minsize(500, 600)
     window.config(bg="orange")
     # initialize traversal with canvas and nodes
