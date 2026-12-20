@@ -159,7 +159,9 @@ class TraversalVisualizer:
             self.status["text"] = "Red: Visited"
             self.queue_bfs.append(self.vertex_store[0][0])
             while self.queue_bfs:
-                temp = self.binarySearch(0, 9, self.queue_bfs[0])
+                # index error raised
+                # fix by subtracting 1 so it always returns a valid index
+                temp = self.binarySearch(0, len(self.vertex_store)-1, self.queue_bfs[0])
                 # check connection
                 if (temp != -1):
                     # check whether neighbors exist for connection
@@ -193,7 +195,9 @@ class TraversalVisualizer:
                 self.make_canvas.itemconfig(take_vertex, fill="blue")
                 self.window.update()
                 time.sleep(0.3)
-                temp = self.binarySearch(0, 9, take_vertex)
+                # index error raised
+                # fix by subtracting 1 so it always returns a valid index
+                temp = self.binarySearch(0, len(self.vertex_store)-1, take_vertex)
                 # check connection
                 if (temp != -1):
                     # check whether neighbors exist
