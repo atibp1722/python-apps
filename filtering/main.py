@@ -130,10 +130,10 @@ def calculateSimilarity(item1, item2, userRating):
             # deviation for items 1 and 2
             dem1 += (ratings[item1] - avg) ** 2
             dem2 += (ratings[item2] - avg) ** 2
-        # prevent zero division error
-        if (dem1 * dem2 == 0):
-            return 0
-        return num / (sqrt(dem1 * dem2))
+    # prevent zero division error
+    if (dem1 * dem2 == 0):
+        return 0
+    return num / (sqrt(dem1 * dem2))
 
 # method to build similarity matrix
 def similarityMatrix(userRating):
