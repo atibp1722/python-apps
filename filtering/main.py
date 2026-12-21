@@ -10,7 +10,7 @@ people_ratings = {
         "Satya": 4,
         "Apocalypse Now": 2,
         "Casablanca": 2,
-        "The Shawshank Redemption": 1
+        "The Shawshank Redemption": 1,
         "Forrest Gump": 5,
         "Citizen Kane": 4,
     },
@@ -40,7 +40,7 @@ people_ratings = {
         "The Dark Knight": 2,
         "Pather Panchali": 2,
         "The Matrix": 4,
-        "Sholay": 3
+        "Sholay": 3,
         "Lawrence of Arabia": 3,
         "Bicycle Thieves": 2
     }, 
@@ -133,7 +133,7 @@ def calculateSimilarity(item1, item2, userRating):
         # prevent zero division error
         if (dem1 * dem2 == 0):
             return 0
-    return num / (sqrt(dem1 * dem2))
+        return num / (sqrt(dem1 * dem2))
 
 # method to build similarity matrix
 def similarityMatrix(userRating):
@@ -145,7 +145,7 @@ def similarityMatrix(userRating):
         for j in range(0, len(movie_list)):
             if movie_list[i] != movie_list[j]:
                 # pass movie rating
-                band[movie_list[j]] = calculateSimilarity(movie_list[i], movie_list[j], people_ratings)
+                band[movie_list[j]] = calculateSimilarity(movie_list[i], movie_list[j], userRating)
             else:
                 band[movie_list[j]] = 1.0
         # save row value
@@ -171,11 +171,11 @@ def makePrediction(username, movie):
     # absolute similarities
     den = 0
     # iterate over rated movies
-    for band, movie in people_ratings[username].items():
+    for band, rating in people_ratings[username].items():
         # normalized rating
-        num += sm[movie][band] * normalize(rating)
+        num += sim_mtx[band][movie] * normalize(rating)
         # similarity weight
-        den += abs(sm[movie][band])
+        den += abs(sim_mtx[band][movie])
     # similarity scores are 0
     if (den == 0):
         return 0
