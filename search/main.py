@@ -13,7 +13,7 @@ bound_color = (0, 0, 0)
 close_color = (255, 165, 0)
 # end node
 end_color = (0, 0, 255)
-# shortestpath
+# shortest path
 path_color = (128, 0, 128)
 # start node
 start_color = (255, 0, 0)
@@ -116,3 +116,163 @@ def getClickPosition(position):
     row = x // gap
     col = y // gap
     return row, col
+
+# function reset grid
+def reset(grid):
+    # iterate over all rows and columns
+    for row in grid:
+        for node in row:
+            color = node.getColor()
+            # check for nodes with ope, close or path color
+            if (color == open_color or color == close_color or color == path_color):
+                # set color to original
+                node.setColor(node_color)
+
+# function to calculate euclidean distance
+def distance(pos1, pos2):
+    # coordinate pairs for poits
+    x1, y1 = pos1
+    x2, y2 = pos2
+    # return sum of squared difference between points
+    return math.sqrt(abs(x1 - x2) ** 2 + abs(y1 - y2) ** 2)
+
+# function to draw node path
+def reconstructPath(origin_from, current, draw):
+    # continue till path reached 
+    while current in origin_from:
+        # move back to node 
+        current = origin_from[current]
+        # add path color
+        current.setColor(path_color)
+        draw()
+
+# function to implement search
+def aStarSearch(draw, grid, start, end):
+    count = 0
+    # point with lowest value
+    open_set = PriorityQueue()
+    # first node assigned value 0
+    open_set.put((0.0, count, start))
+    # fast check nodes
+    open_set_hash = {start}
+    # map each node for best path
+    origin_from = {}
+    # infinity when moving from start to every
+    g_score = {node: float("inf") for row in grid for node in row}
+    # start cost is 0
+    g_score[start] = 0
+    # estimated cost from start to each node to end
+    f_score = {node: float("inf") for row in grid for node in row}
+    # heuristic estimate
+    f_score[start] = distance(start.getPosition(), end.getPosition())
+    # continue till elements exist
+    while not open_set.empty():
+        # check for quit
+        for event in pygame.event.get():
+            if (event.type == pygame.QUIT):
+                pygame.quit()
+                running = False
+        # pop node with least priority
+        current  = open_set.get()[2]
+        # remove node from set
+        open_set_hash.remove(current)
+        # check whether target reached
+        if (current == end):
+            # draw shortest path
+            reconstructPath(origin_from, end, draw)
+            start.setColor(start_color)
+            end.setColor(end_color)
+            return
+        # iterate ad get distance to neighbor
+        for neighbor in current.neighbors:
+            temp_g_score = g_score[current] + 1
+            # check whether shorter path to neighbor exist
+            if (temp_g_score < g_score[neighbor]):
+                # update cost
+                g_score[neighbor] = temp_g_score
+                # update total cost using heuristic distance
+                f_score[neighbor] = temp_g_score + distance(neighbor.getPosition(), end.getPosition())
+                # predecessor to current node
+                origin_from[neighbor] = current
+                # add neighbor if not in queue
+                if (neighbor not in open_set_hash):
+                    count += 1
+                    # push neighbor to priority queue
+                    open_set.put((f_score[neighbor], count, neighbor))
+                    # add neighbor to set
+                    open_set_hash.add(neighbor)
+                    neighbor.setColor(open_color)
+        draw()
+        # check whether node evaluated
+        if (current != start):
+            current.setColor(close_color)
+
+# main program loop
+def main():
+    # continuation varialbe
+    running = True
+    usePreviously = False
+    # start and end nodes
+    start = None
+    end = None
+    # create grid
+    grid = makeGrid()
+    while running:
+        draw(grid)
+        # iterate for dislay window events
+        for event in pygame.event.get():
+            # quit display window
+            if (event.type == pygame.QUIT):
+                pygame.quit()
+                running = False
+            # check left mouse button click
+            if (pygame.mouse.get_pressed()[0]):
+                position = pygame.mouse.get_pos()
+                # convert to [row, col] index
+                row, col = getClickPosition(position)
+                node = grid[row][col]
+                # set start node
+                if (start == None and node != end):
+                    node.setColor(start_color)
+                    start = node
+                # set end node
+                elif (end == None and node != start):
+                    node.setColor(end_color)
+                    end = node
+                elif (node != end and node != start):
+                    node.setColor(bound_color)
+            # right mouse click to reset
+            elif (pygame.mouse.get_pressed()[2]):
+                position = pygame.mouse.get_pos()
+                row, col = getClickPosition(position)
+                node = grid[row][col]
+                node.setColor(node_color)
+                # clear start node
+                if (node == start):
+                    start = None
+                # clear end node
+                elif (node == end):
+                    end = None
+            # check for key press
+            elif (event.type == pygame.KEYDOWN):
+                # run search if start and end nodes defined
+                if (event.key == pygame.K_SPACE and start and end):
+                    # clear previous
+                    if usePreviously:
+                        reset(grid)
+                    # update with valid neighbors for each node
+                    for row in grid:
+                        for node in row:
+                            node.updateNeighbors(grid)
+                    # implement and mark search on grid
+                    aStarSearch(lambda: draw(grid), grid, start, end)
+                    usePreviously = True
+                # clear window when c pressed
+                elif (event.key == pygame.K_c):
+                    usePreviously = False
+                    start = None
+                    end = None
+                    grid = makeGrid()
+    pygame.quit()
+
+main()
