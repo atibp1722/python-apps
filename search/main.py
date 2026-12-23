@@ -5,7 +5,7 @@ import math
 from queue import PriorityQueue
 
 # representation of nodes
-color = (128, 128, 128)
+default_color = (128, 128, 128)
 # unvisited node
 node_color = (255, 255, 255)
 bound_color = (0, 0, 0)
@@ -66,3 +66,53 @@ class Node:
         # check left neighbor
         if (self.col > 0 and grid[self.row][self.col - 1].getColor() != bound_color):
             self.neighbors.append(grid[self.row][self.col - 1])
+
+# function to make grid
+def makeGrid():
+    grid = []
+    # node dimension
+    nodeWidth = width // rowcol
+    # iterate each row
+    for row in range(rowcol):
+        # append current row
+        grid.append([])
+        # iterate each column
+        for col in range(rowcol):
+            # create new node
+            node = Node(row, col, nodeWidth)
+            # append node to list
+            grid[row].append(node)
+    return grid
+
+# function to draw grid
+def drawGrid():
+    gap = width // rowcol
+    # iterate horizontal;y 
+    for row in range(rowcol):
+        # draw left to right line
+        pygame.draw.line(win, default_color, (0, row * gap), (width, row * gap))
+        # iterate vertically
+        for col in range(rowcol):
+            # draw up to down line
+            pygame.draw.line(win, default_color, (col * gap, 0), (col * gap, width))
+
+# function to draw window frame
+def draw(grid):
+    win.fill(node_color)
+    # iterate each row and column
+    for row in grid:
+        for node in row:
+            # draw node
+            node.draw()
+    drawGrid()
+    pygame.display.update()
+
+# function to convert (x, y) into [row, col]
+def getClickPosition(position):
+    gap = width // rowcol
+    # get x and y
+    x, y = position
+    # convert to row and column index
+    row = x // gap
+    col = y // gap
+    return row, col
