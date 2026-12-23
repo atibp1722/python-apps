@@ -223,8 +223,11 @@ def main():
         for event in pygame.event.get():
             # quit display window
             if (event.type == pygame.QUIT):
+                # exit program loop
                 pygame.quit()
-                running = False
+                return
+            if (not running):
+                break
             # check left mouse button click
             if (pygame.mouse.get_pressed()[0]):
                 position = pygame.mouse.get_pos()
@@ -265,7 +268,11 @@ def main():
                         for node in row:
                             node.updateNeighbors(grid)
                     # implement and mark search on grid
-                    aStarSearch(lambda: draw(grid), grid, start, end)
+                    complete = aStarSearch(lambda: draw(grid), grid, start, end)
+                    # save result
+                    # prevent error caused by mouse and key press when window already closed
+                    if (complete is False):
+                        return
                     usePreviously = True
                 # clear window when c pressed
                 elif (event.key == pygame.K_c):
