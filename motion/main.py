@@ -1,7 +1,6 @@
 # program libraries
 import cv2
 import pandas
-import time
 from datetime import datetime
 
 # background frame
@@ -20,6 +19,9 @@ video = cv2.VideoCapture(0)
 while True:
     # read frame
     check, frame = video.read()
+    # prevent error if frames unable to being read properly
+    if (not check or frame is None):
+        break
     status = 0
     # gray background and blur to reduce image noise
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -32,7 +34,7 @@ while True:
     frame_delta = cv2.absdiff(first_frame, gray)
     # convert difference value to white and black
     threshold_delta = cv2.threshold(frame_delta, 30, 255, cv2.THRESH_BINARY)[1]
-    threshold_delta = cv2.dilate(threshold_delta, None, iterations=0)
+    threshold_delta = cv2.dilate(threshold_delta, None, iterations=2)
     # find boundaries and return values
     (cnts, _) = cv2.findContours(threshold_delta.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     # iterate every boundary
@@ -68,10 +70,15 @@ while True:
     # exit loop when q pressed
     if (key == ord ("q")):
         break
+# add both start and end time when q pressed
+if (len(times) %2 != 0):
+    times.append(datetime.now())
 # iterate and add start and end times
 rows = [{"Start": times[i], "End": times[i+1]} for i in range(0, len(times)-1, 2)]
 # add data to dataframe
-data = pandas.concat([data, pandas.DataFrame(rows)], ignore_index=True)
+if rows:
+    # prevent empty entires
+    data = pandas.concat([data, pandas.DataFrame(rows)], ignore_index=True)
 
 # save times to csv file
 data.to_csv("capture_timing.csv")
