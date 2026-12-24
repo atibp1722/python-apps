@@ -39,6 +39,7 @@ class Node:
         self.y = col * width
         self.width = width
         self.color = node_color
+        self.neighbors = []
     # method to update grid color
     def setColor(self, color):
         self.color = color
@@ -113,8 +114,8 @@ def getClickPosition(position):
     # get x and y
     x, y = position
     # convert to row and column index
-    row = x // gap
-    col = y // gap
+    row = min(x // gap, rowcol - 1)
+    col = min(y // gap, rowcol - 1)
     return row, col
 
 # function reset grid
@@ -171,7 +172,7 @@ def aStarSearch(draw, grid, start, end):
         for event in pygame.event.get():
             if (event.type == pygame.QUIT):
                 pygame.quit()
-                running = False
+                return False
         # pop node with least priority
         current  = open_set.get()[2]
         # remove node from set
@@ -235,14 +236,14 @@ def main():
                 row, col = getClickPosition(position)
                 node = grid[row][col]
                 # set start node
-                if (start == None and node != end):
+                if (start is None and node != end and node != start):
                     node.setColor(start_color)
                     start = node
                 # set end node
-                elif (end == None and node != start):
+                elif (end is None and node != start and node != end):
                     node.setColor(end_color)
                     end = node
-                elif (node != end and node != start):
+                elif (node != start and node != end):
                     node.setColor(bound_color)
             # right mouse click to reset
             elif (pygame.mouse.get_pressed()[2]):
