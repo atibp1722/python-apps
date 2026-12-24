@@ -42,7 +42,7 @@ class Node:
     # method to update grid color
     def setColor(self, color):
         self.color = color
-    # method to get cuurent grid color
+    # method to get current grid color
     def getColor(self):
         return self.color
     # method to get grid position
@@ -87,7 +87,7 @@ def makeGrid():
 # function to draw grid
 def drawGrid():
     gap = width // rowcol
-    # iterate horizontal;y 
+    # iterate horizontally 
     for row in range(rowcol):
         # draw left to right line
         pygame.draw.line(win, default_color, (0, row * gap), (width, row * gap))
@@ -123,14 +123,14 @@ def reset(grid):
     for row in grid:
         for node in row:
             color = node.getColor()
-            # check for nodes with ope, close or path color
+            # check for nodes with open, close or path color
             if (color == open_color or color == close_color or color == path_color):
                 # set color to original
                 node.setColor(node_color)
 
 # function to calculate euclidean distance
 def distance(pos1, pos2):
-    # coordinate pairs for poits
+    # coordinate pairs for points
     x1, y1 = pos1
     x2, y2 = pos2
     # return sum of squared difference between points
@@ -209,7 +209,7 @@ def aStarSearch(draw, grid, start, end):
 
 # main program loop
 def main():
-    # continuation varialbe
+    # continuation variable
     running = True
     usePreviously = False
     # start and end nodes
@@ -219,7 +219,7 @@ def main():
     grid = makeGrid()
     while running:
         draw(grid)
-        # iterate for dislay window events
+        # iterate for display window events
         for event in pygame.event.get():
             # quit display window
             if (event.type == pygame.QUIT):
