@@ -156,5 +156,222 @@ class GameSquare:
         self.flag = False
 
 # functino to restart game
-def restartGame():
-    pass
+def restartGame(size, bombs):
+    game(size, bombs)
+
+# function to display game sqaure
+def openGame(lst, square):
+    square.visible = True
+    # convert coordinates to row, col index
+    i = square.x // 40
+    j = square.y // 40
+    # check whether row index with bound
+    if (i + 1 < len(lst)):
+        # check whether neighbor hidden and flag is false
+        if (lst[i + 1][j].visible == False and lst[i + 1][j].flag == False):
+            lst[i + 1][j].visible == True
+            # check neighbor cells
+            if (lst[i + 1][j].val == 0):
+                # open square near the neighbor
+                openGame(lst, lst[i + 1][j])
+    # check whether column index with bound
+    if (j + 1 < len(lst)):
+        # check whether neighbor hidden and flag is false
+        if (lst[i + 1][j + 1].visible == False and lst[i + 1][j + 1].flag == False):
+            lst[i + 1][j + 1].visible == True
+            # check diagonal neighbor cell
+            if (lst[i + 1][j + 1].val == 0):
+                # open square from diagonal neighbor
+                openGame(lst, lst[i + 1][j + 1])
+    # check whether column index with bound
+    if (j - 1 >= 0):
+        # check whether neighbor hidden and flag is false
+        if (lst[i + 1][j + 1].visible == False and lst[i + 1][j + 1].flag == False):
+            lst[i + 1][j + 1].visible == True
+            # check target cell
+            if (lst[i + 1][j + 1].val == 0):
+                # open squares from target cell
+                openGame(lst, lst[i + 1][j + 1])
+    # check whether row index non-negative
+    if (i - 1 >= 0):
+        # check whether neighbor hidden and flag is false
+        if (lst[i - 1][j].visible == False and lst[i - 1][j].flag == False):
+            lst[i - 1][j].visible == True
+            # check upper neighbor 
+            if (lst[i - 1][j].val == 0):
+                 # open sqaure from upper neighbor
+                openGame(lst, lst[i - 1][j])
+    # check whether column index within bound
+    if (j + 1 < len(lst)):
+        if (lst[i - 1][j + 1].visible == False and lst[i - 1][j + 1].flag == False):
+            lst[i - 1][j + 1].visible == True
+            # check top-right neighbor
+            if (lst[i - 1][j + 1].val == 0):
+                openGame(lst, lst[i - 1][j + 1])
+    # check whether column index non-negative
+    if (j - 1 >= 0):
+        if (lst[i - 1][j - 1].visible == False and lst[i - 1][j - 1].flag == False):
+            lst[i - 1][j - 1].visible == True
+            # check top-left neighbor
+            if (lst[i - 1][j - 1].val == 0):
+                openGame(lst, lst[i - 1][j - 1])
+    # check whether left column index non-negative
+    if (j - 1 >= 0):
+        if (lst[i][j - 1].visible == False and lst[i][j - 1].flag == False):
+            lst[i][j - 1].visible == True
+            # chekc left neighbor 
+            if (lst[i][j - 1].val == 0):
+                openGame(lst, lst[i1][j - 1])
+    # check whether right column index within bound
+    if (j + 1 < len(lst)):
+        if (lst[i][j + 1].visible == False and lst[i][j + 1].flag == False):
+            lst[i][j + 1].visible == True
+            # check right neighbor cell
+            if (lst[i][j +1].val == 0):
+                openGame(lst, lst[i1][j + 1])
+
+# function to run game
+def game(size, bombs):
+    # load images
+    gray = pygame.image.load("grey.jpg")
+    white = pygame.image.load("white.jpg")
+    # load images representing numbers
+    one = pygame.image.load("one.gif")
+    two = pygame.image.load("two.gif")
+    three = pygame.image.load("three.gif")
+    four = pygame.image.load("four.gif")
+    five = pygame.image.load("five.gif")
+    six = pygame.image.load("six.gif")
+    seven = pygame.image.load("seven.gif")
+    eight = pygame.image.load("eight.jpg")
+    nine = pygame.image.load("nine.jpg")
+    zero = pygame.image.load("zero.jpg")
+    flag = pygame.image.load("flag.png")
+    # map numbers to list
+    numbers = [one, tow, three, four, fve, six, seven, eight, nine, zero]
+    # board data 
+    c = GameBoard(mine(size, bombs))
+    # game window width
+    w = h - len(c.board) * 40
+    screen = pygame.display.set_mode(w, h)
+
+    # empty game sqaure
+    lst = [[] for i in range(size)]
+    # iterate x,y coordinates
+    for i in range(0, size * 40, 40):
+        for j in range(0, size * 40, 40):
+            # create game square
+            lst[i // 40] += [GameSquare(i, j, 40, 40, c.board, (i // 40, j // 40))]
+            screen.blit(gray, (i, j))
+
+    # main game loop
+    run = True
+    while run:
+        # check for quit event
+        for event in pygame.event.get():
+            if (event.type == pygame.QUIT):
+                run = False
+                pygame.quit()
+            # check for key press
+            elif (event.type == pygame.KEYDOWN):
+                # 'r' key press restarts game
+                if (event.key == pygame.K_r):
+                    run = False
+                    restartGame(size, bombs)
+            # check for left mouse click
+            elif (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1):
+                # iterate square and row
+                for i in lst:
+                    for j in i:
+                        r = pygame.rect.Rect(pygame.mouse.get_pos(), (1, 1))
+                        # check whether click inside game sqaure
+                        if (j.rect.colliderect(r)):
+                            # check whether npt flagged
+                            if (j.flag == False):
+                                # check whether contains bomb
+                                if (j.val == 9):
+                                    print("Game Over...")
+                                    run = False
+                                j.visible = True
+                                # check whether square pressed is empty
+                                if (j.val == 0):
+                                    # assign value and make visible
+                                    j.visible = openGame(lst, j)
+                                    j.visible = True
+            # check for left mouse click
+            elif (event.type == pygame.MOUSEBUTTONDOWN and event.button == 3):
+                for i in lst:
+                    for j in i:
+                        r = pygame.rect.Rect(pygame.mouse.get_pos(), (1, 1))
+                        # check whether click inside game sqaure
+                        if (j.rect.colliderect(r)):
+                            # check whether flag hidden and place on square
+                            if (j.visible == False):
+                                if (j.flag == False):
+                                    j.flag = True
+                                j.visible = True
+                                # check whether flag already exist
+                                elif (j.flag == True):
+                                    # remove flag
+                                   j.flag = False
+        # redraw game baord
+        for in in lst:
+            for j in i:
+                # check whether sqaure revealed
+                if (j.visible == True):
+                    # draw white tile
+                    screen.blit(white, (j.x, j.y))
+                    # draw numbers
+                    screen.blit(numbers[j.val], (j.x + 10, j.y + 10))
+                # chekc whether sqaure flagged
+                if (j.flag == True):
+                    screen.blit(flag, (j.x + 10, j.y + 10))
+                    # check whether flag hidden and not revealed
+                if (j.flag == False and j.visible == False):
+                    # draw white tile
+                    screen.blit(white, (j.x, j.y))
+        # count non bomb game sqaures
+        cat = 0
+        for i in lst:
+            for j in i:
+                # count visible game squares
+                if (j.visible == True and j.val != 9):
+                    cat += 1
+            # check whether all game sqaures revealed
+            if cat == size * size - bombs:
+                run = False
+                print("Yow Win...")
+        # refresh game widow to update sqaures
+        pygame.display.update()
+
+        # iterate after main game loop finish
+        for in lst:
+            # iterate all game squares
+            for j in i:
+                # chekc whether square contains bomb
+                if (j.val == 9):
+                    # show bom on game sqaure
+                    screen.blit(nine, (j.x + 10, j.y + 10))
+        # refresh to update sqaures with bombs
+        pygame.display.update()
+        # end game loop
+        run = True
+        while run:
+            # check whether quit event triggered
+            for event in pygame.event.get():
+                if (event.type == pygame.QUIT):
+                    run = False
+                    pygame.quit()
+                # check whether 'r' pressed for restarting game
+                elif (event.type == pygame.KEYDOWN):
+                    if (event.key == pygame.K_r):
+                        run = False
+                        restartGame(size, bomb)
+
+# display messages
+print("'r' to restart game")
+size = int(input("Enter game table size (nxn): "))
+# total game bombs
+bombs = (size * size) // 7
+# start game
+game(size, bombs)
