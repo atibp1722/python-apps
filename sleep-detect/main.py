@@ -49,6 +49,9 @@ print("Camera processing...")
 while True:
     # get frames from webcam
     ret, frame = cap.read()
+    # stop if webcam read fails
+    if not ret:
+        break
     frame = imutils.resize(frame, width=450)
     # convert to grayscale and detect face
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -84,7 +87,9 @@ while True:
                 # draw contours for left and right eye
                 cv2.drawContours(frame, [left_hull], -1, (0, 0, 255), 1)
                 cv2.drawContours(frame, [right_hull], -1, (0, 0, 255), 1)
-                alert.play()
+                # prevent sound on every warning frame
+                if (not pygame.mixer.get_busy()):
+                    alert.play()
                 # warning status message
                 cv2.putText(frame, "----------- DANGER -----------", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 0, 255), 2)
                 cv2.putText(frame, "----------- DANGER -----------", (10, 325), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 255, 0), 2)
