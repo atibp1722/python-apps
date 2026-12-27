@@ -366,19 +366,19 @@ def game(size, bombs):
                         screen.blit(nine, (j.x + 10, j.y + 10))
             # refresh to update sqaures with bombs
             pygame.display.update()
-        # end game loop
-        run = True
-        while run:
-            # check whether quit event triggered
-            for event in pygame.event.get():
-                if (event.type == pygame.QUIT):
+    # end game loop
+    run = True
+    while run:
+        # check whether quit event triggered
+        for event in pygame.event.get():
+            if (event.type == pygame.QUIT):
+                run = False
+                pygame.quit()
+            # check whether 'r' pressed for restarting game
+            elif (event.type == pygame.KEYDOWN):
+                if (event.key == pygame.K_r):
                     run = False
-                    pygame.quit()
-                # check whether 'r' pressed for restarting game
-                elif (event.type == pygame.KEYDOWN):
-                    if (event.key == pygame.K_r):
-                        run = False
-                        restartGame(size, bombs)
+                    restartGame(size, bombs)
 
 # display messages
 print("'r' to restart game")
