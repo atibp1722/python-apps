@@ -63,7 +63,7 @@ def changeTable(table):
 def checkDownLeft(table, x, y):
     # check row bound
     if (x + 1 < len(table[x]) and y - 1 >= 0):
-        # avoid overlapping cell with bomb
+        # modify down-left neighbors only
         if (table[x + 1][y - 1] != 9):
             table[x + 1][y - 1] += 1
     return table
@@ -71,39 +71,44 @@ def checkDownLeft(table, x, y):
 # function to update neighboring cells in down-right
 def checkDownRight(table, x, y):
     # right and down bounds
-    if (x + 1 < len(table[0]) and y + 1 < len(table)):
-        if (table[x + 1][y - 1] != 9):
-            table[x + 1][y - 1] += 1
+    if (x + 1 < len(table) and y + 1 < len(table[x + 1])):
+        # modify down-left neighbors only
+        if (table[x + 1][y + 1] != 9):
+            table[x + 1][y + 1] += 1
     return table
 
 # function to update neighboring down cells
 def checkDown(table, x, y):
     # down bounds
-    if (x + 1 < len(table[0]) and y - 1 >= 0):
-        if (table[x + 1][y - 1] != 9):
-            table[x + 1][y - 1] += 1
+    if (x + 1 < len(table)):
+        # modify down neighbors only
+        if (table[x + 1][y] != 9):
+            table[x + 1][y] += 1
     return table
 
 # function to update neighboring cells in up-left
 def checkUpLeft(table, x, y):
     # check up and left bounds
     if (x + 1 >= 0 and y - 1 >= 0):
-        if (table[x + 1][y - 1] != 9):
-            table[x + 1][y - 1] += 1
+        # modify up-left neighbors only
+        if (table[x - 1][y - 1] != 9):
+            table[x - 1][y - 1] += 1
     return table
 
 # function to update neighboring cells in up-right
 def checkUpRight(table, x, y):
     # check up and right bounds
-    if (x + 1 >= 0 and y + 1 < len(table)):
+    if (x + 1 >= 0 and y + 1 < len(table[x - 1])):
+        # modify up-right neighbors only
         if (table[x - 1][y + 1] != 9):
             table[x - 1][y + 1] += 1
     return table
 
 # function to update neighboring up cells
 def checkUp(table, x, y):
-    # check aove row exists
+    # check above row exists
     if (x - 1 >= 0):
+        # modify up neighbors only
         if (table[x + 1][y - 1] != 9):
             table[x + 1][y - 1] += 1
     return table
@@ -112,14 +117,16 @@ def checkUp(table, x, y):
 def checkLeft(table, x, y):
     # bound does not go below 0
     if (y - 1 >= 0):
-        if (table[x][y - 1] != 9):
-            table[x][y - 1] += 1
+        # modify left neighbors only
+        if (table[x - 1][y] != 9):
+            table[x - 1][y] += 1
     return table
 
 # function to update neighboring right cells
 def checkRight(table, x, y):
     # bound does not go beyond row width
     if (y + 1 < len(table)):
+        # modify right neighbors only
         if (table[x][y + 1] != 9):
             table[x][y + 1] += 1
     return table
@@ -137,6 +144,7 @@ class GameBoard:
     # interactive game board
     def __repr__(self):
         pr(self.board)
+        return ""
 
 # class for single game sqaure
 class GameSquare:
@@ -221,14 +229,14 @@ def openGame(lst, square):
             lst[i][j - 1].visible == True
             # chekc left neighbor 
             if (lst[i][j - 1].val == 0):
-                openGame(lst, lst[i1][j - 1])
+                openGame(lst, lst[i][j - 1])
     # check whether right column index within bound
     if (j + 1 < len(lst)):
         if (lst[i][j + 1].visible == False and lst[i][j + 1].flag == False):
             lst[i][j + 1].visible == True
             # check right neighbor cell
             if (lst[i][j +1].val == 0):
-                openGame(lst, lst[i1][j + 1])
+                openGame(lst, lst[i][j + 1])
 
 # function to run game
 def game(size, bombs):
@@ -248,12 +256,13 @@ def game(size, bombs):
     zero = pygame.image.load("zero.jpg")
     flag = pygame.image.load("flag.png")
     # map numbers to list
-    numbers = [one, tow, three, four, fve, six, seven, eight, nine, zero]
+    numbers = [one, two, three, four, five, six, seven, eight, nine, zero]
     # board data 
     c = GameBoard(mine(size, bombs))
-    # game window width
-    w = h - len(c.board) * 40
-    screen = pygame.display.set_mode(w, h)
+    # game window width and height
+    w = size * 40
+    h = size * 40
+    screen = pygame.display.set_mode((w, h))
 
     # empty game sqaure
     lst = [[] for i in range(size)]
@@ -315,7 +324,7 @@ def game(size, bombs):
                                     # remove flag
                                    j.flag = False
         # redraw game baord
-        for in in lst:
+        for i in lst:
             for j in i:
                 # check whether sqaure revealed
                 if (j.visible == True):
@@ -345,7 +354,7 @@ def game(size, bombs):
         pygame.display.update()
 
         # iterate after main game loop finish
-        for in lst:
+        for i in lst:
             # iterate all game squares
             for j in i:
                 # chekc whether square contains bomb
@@ -366,7 +375,7 @@ def game(size, bombs):
                 elif (event.type == pygame.KEYDOWN):
                     if (event.key == pygame.K_r):
                         run = False
-                        restartGame(size, bomb)
+                        restartGame(size, bombs)
 
 # display messages
 print("'r' to restart game")
