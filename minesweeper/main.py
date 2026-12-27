@@ -89,7 +89,7 @@ def checkDown(table, x, y):
 # function to update neighboring cells in up-left
 def checkUpLeft(table, x, y):
     # check up and left bounds
-    if (x + 1 >= 0 and y - 1 >= 0):
+    if (x - 1 >= 0 and y - 1 >= 0):
         # modify up-left neighbors only
         if (table[x - 1][y - 1] != 9):
             table[x - 1][y - 1] += 1
@@ -98,7 +98,7 @@ def checkUpLeft(table, x, y):
 # function to update neighboring cells in up-right
 def checkUpRight(table, x, y):
     # check up and right bounds
-    if (x + 1 >= 0 and y + 1 < len(table[x - 1])):
+    if (x - 1 >= 0 and y + 1 < len(table[x - 1])):
         # modify up-right neighbors only
         if (table[x - 1][y + 1] != 9):
             table[x - 1][y + 1] += 1
@@ -119,8 +119,8 @@ def checkLeft(table, x, y):
     # bound does not go below 0
     if (y - 1 >= 0):
         # modify left neighbors only
-        if (table[x - 1][y] != 9):
-            table[x - 1][y] += 1
+        if (table[x][y - 1] != 9):
+            table[x][y - 1] += 1
     return table
 
 # function to update neighboring right cells
@@ -172,13 +172,13 @@ def restartGame(size, bombs):
 def openGame(lst, square):
     square.visible = True
     # convert coordinates to row, col index
-    i = square.x // 40
-    j = square.y // 40
+    i = square.y // 40
+    j = square.x // 40
     # check whether row index with bound
     if (i + 1 < len(lst)):
         # check whether neighbor hidden and flag is false
         if (lst[i + 1][j].visible == False and lst[i + 1][j].flag == False):
-            lst[i + 1][j].visible == True
+            lst[i + 1][j].visible = True
             # check neighbor cells
             if (lst[i + 1][j].val == 0):
                 # open square near the neighbor
