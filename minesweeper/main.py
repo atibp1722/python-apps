@@ -108,9 +108,10 @@ def checkUpRight(table, x, y):
 def checkUp(table, x, y):
     # check above row exists
     if (x - 1 >= 0):
-        # modify up neighbors only
-        if (table[x + 1][y - 1] != 9):
-            table[x + 1][y - 1] += 1
+        # modify up neighbors within bounds 
+        if (table[x - 1][y] != 9):
+            # prevent pointing to out of bound neighbors
+            table[x - 1][y] += 1
     return table
 
 # function to update neighboring left cells
@@ -242,7 +243,7 @@ def openGame(lst, square):
 # function to run game
 def game(size, bombs):
     # load images
-    gray = pygame.image.load("grey.jpg")
+    gray = pygame.image.load("gray.jpg")
     white = pygame.image.load("white.jpg")
     # load images representing numbers
     one = pygame.image.load("one.gif")
@@ -252,10 +253,10 @@ def game(size, bombs):
     five = pygame.image.load("five.gif")
     six = pygame.image.load("six.gif")
     seven = pygame.image.load("seven.gif")
-    eight = pygame.image.load("eight.jpg")
-    nine = pygame.image.load("nine.jpg")
-    zero = pygame.image.load("zero.jpg")
-    flag = pygame.image.load("flag.png")
+    eight = pygame.image.load("eight.gif")
+    nine = pygame.image.load("nine.gif")
+    zero = pygame.image.load("zero.gif")
+    flag = pygame.image.load("flag.gif")
     # map numbers to list in order
     numbers = [zero, one, two, three, four, five, six, seven, eight, nine]
     # board data 
