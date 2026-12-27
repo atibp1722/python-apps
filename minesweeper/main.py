@@ -62,7 +62,7 @@ def changeTable(table):
 # function to update neighboring cells in down-left
 def checkDownLeft(table, x, y):
     # check row bound
-    if (x + 1 < len(table[x]) and y - 1 >= 0):
+    if (x + 1 < len(table) and y - 1 >= 0):
         # modify down-left neighbors only
         if (table[x + 1][y - 1] != 9):
             table[x + 1][y - 1] += 1
@@ -126,7 +126,7 @@ def checkLeft(table, x, y):
 # function to update neighboring right cells
 def checkRight(table, x, y):
     # bound does not go beyond row width
-    if (y + 1 < len(table)):
+    if (y + 1 < len(table[x])):
         # modify right neighbors only
         if (table[x][y + 1] != 9):
             table[x][y + 1] += 1
@@ -177,7 +177,7 @@ def openGame(lst, square):
     # check whether row index with bound
     if (i + 1 < len(lst)):
         # check whether neighbor hidden and flag is false
-        if (lst[i + 1][j].visible == False and lst[i + 1][j].flag == False):
+        if (not lst[i + 1][j].visible == False and lst[i + 1][j].flag):
             lst[i + 1][j].visible = True
             # check neighbor cells
             if (lst[i + 1][j].val == 0):
@@ -186,17 +186,17 @@ def openGame(lst, square):
     # check whether column index with bound
     if (j + 1 < len(lst)):
         # check whether neighbor hidden and flag is false
-        if (lst[i + 1][j + 1].visible == False and lst[i + 1][j + 1].flag == False):
-            lst[i + 1][j + 1].visible = True
+        if (not lst[i][j + 1].visible == False and lst[i][j + 1]):
+            lst[i][j + 1].visible = True
             # check diagonal neighbor cell
-            if (lst[i + 1][j + 1].val == 0):
+            if (lst[i][j + 1].val == 0):
                 # open square from diagonal neighbor
-                openGame(lst, lst[i + 1][j + 1])
+                openGame(lst, lst[i][j + 1])
     # check whether column index with bound 
     # check game sqaure to avoid index error
     if (i + 1 < len(lst) and j - 1 >= 0):
         # check whether neighbor hidden and flag is false
-        if (lst[i + 1][j - 1].visible == False and lst[i + 1][j - 1].flag == False):
+        if (not lst[i + 1][j - 1].visible == False and lst[i + 1][j - 1].flag):
             lst[i + 1][j - 1].visible = True
             # check target cell
             if (lst[i + 1][j - 1].val == 0):
@@ -205,7 +205,7 @@ def openGame(lst, square):
     # check whether row index non-negative
     if (i - 1 >= 0):
         # check whether neighbor hidden and flag is false
-        if (lst[i - 1][j].visible == False and lst[i - 1][j].flag == False):
+        if (not lst[i - 1][j].visible == False and lst[i - 1][j].flag):
             lst[i - 1][j].visible = True
             # check upper neighbor 
             if (lst[i - 1][j].val == 0):
@@ -213,28 +213,28 @@ def openGame(lst, square):
                 openGame(lst, lst[i - 1][j])
     # check whether column index within bound
     if (j + 1 < len(lst)):
-        if (lst[i - 1][j + 1].visible == False and lst[i - 1][j + 1].flag == False):
+        if (not lst[i - 1][j + 1].visible == False and lst[i - 1][j + 1].flag):
             lst[i - 1][j + 1].visible = True
             # check top-right neighbor
             if (lst[i - 1][j + 1].val == 0):
                 openGame(lst, lst[i - 1][j + 1])
     # check whether column index non-negative
     if (j - 1 >= 0):
-        if (lst[i - 1][j - 1].visible == False and lst[i - 1][j - 1].flag == False):
+        if (not lst[i - 1][j - 1].visible == False and lst[i - 1][j - 1].flag):
             lst[i - 1][j - 1].visible = True
             # check top-left neighbor
             if (lst[i - 1][j - 1].val == 0):
                 openGame(lst, lst[i - 1][j - 1])
     # check whether left column index non-negative
     if (j - 1 >= 0):
-        if (lst[i][j - 1].visible == False and lst[i][j - 1].flag == False):
+        if (not lst[i][j - 1].visible == False and lst[i][j - 1].flag):
             lst[i][j - 1].visible = True
             # chekc left neighbor 
             if (lst[i][j - 1].val == 0):
                 openGame(lst, lst[i][j - 1])
     # check whether right column index within bound
     if (j + 1 < len(lst)):
-        if (lst[i][j + 1].visible == False and lst[i][j + 1].flag == False):
+        if (not lst[i][j + 1].visible == False and lst[i][j + 1].flag):
             lst[i][j + 1].visible = True
             # check right neighbor cell
             if (lst[i][j +1].val == 0):
@@ -356,15 +356,16 @@ def game(size, bombs):
             pygame.display.update()
 
         # iterate after main game loop finish
-        for i in lst:
-            # iterate all game squares
-            for j in i:
-                # chekc whether square contains bomb
-                if (j.val == 9):
-                    # show bom on game sqaure
-                    screen.blit(nine, (j.x + 10, j.y + 10))
-        # refresh to update sqaures with bombs
-        pygame.display.update()
+        if run == False:
+            for i in lst:
+                # iterate all game squares
+                for j in i:
+                    # chekc whether square contains bomb
+                    if (j.val == 9):
+                        # show bom on game sqaure
+                        screen.blit(nine, (j.x + 10, j.y + 10))
+            # refresh to update sqaures with bombs
+            pygame.display.update()
         # end game loop
         run = True
         while run:
