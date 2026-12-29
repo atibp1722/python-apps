@@ -1,0 +1,173 @@
+#library for webcam capture
+import cv2
+import numpy as np
+# library for http requests
+import requests
+# library for virtual webcam
+import pyfakewebcam
+# library for flag
+import getopt
+# library for signal handling
+from signal import signal, SIGINT
+# libray for cli exit
+from sys import argv, exit
+
+# standard dimensions
+height = 720
+width = 1280
+# mask used across frames
+rem_mask = None
+# no. of frames elapsed
+rem = 0
+# no. of frames before refreshing
+mask_frames = 1
+
+# function to load image as background
+def loadBackgroundImage(height, width):
+    # get image and set dimensions
+    img = cv2.imread("background.jpg")
+    img = cv2.resize(img, (height, width))
+    return img
+
+# function for key press handler
+def handler(signal_recieved):
+    global height, width
+    # reload background image on key press
+    loadBackgroundImage(height, width)
+    print("Background image reloaded...")
+
+# function to send frame and process it
+def getMask(frame, sf, bodypic_url="http://127.0.0.1.9000"):
+    # show frame
+    cv2.imshow("FrameinMask", frame)
+    cv2.waitKey(10)
+    # resize frame using scale factor value
+    frame = cv2.resize(frame, (0, 0), fx=sf, fy=sf)
+    # encode as png
+    _, data = cv2.imencode(".png", frame)
+    # post enoded png endpoints
+    req = requests.post(url=bodypic_url, data=data.tobytes(), headers={"Content-Type": "application/octet-stream"})
+    # convert response encoded to numpy unit8 array
+    mask = np.frombuffer(req.content, dtype=np.uint8)
+    # reshape to 2D
+    mask = mask.reshape((frame.shape[0], frame.shape[1]))
+    # resize to original frame size using nearest neighbor interpolation
+    mask = cv2.resize(mask, (0, 0), fx=1/sf, fy=1/sf, interpolation=cv2.INTER_NEAREST)
+    # expand mask edges
+    mask = cv2.dilate(mask, np.ones((15, 15), np.uint8), iterations=1)
+    # soften edges
+    mask = cv2.blur(mask.astype(float), (50, 50))
+    cv2.imshow("MASK", frame)
+    cv2.waitKey(10)
+    # reutn processed mask with soften edges
+    return mask
+
+# function to get frame and put it to background
+def getFrame(cap, img, sf):
+    global rem_mask, rem, mask_frames
+    # get webcam frame
+    _, frame = cap.read()
+    print("Mask frame" + str(mask_frames))
+    mask = None
+    # get new mask
+    if rem_mask is None:
+        rem = 0
+        # keep trying for new mask 
+        while mask is None:
+            try:
+                mask = getMask(frame, sf)
+                # get new mask
+                rem_mask = mask
+            except:
+                print("Mask request failed, trying again...")
+    # mask already exists
+    else:
+        mask = rem_mask
+        rem += 1
+        # mask frames limit exceeded
+        if rem > mask_frames:
+            rem_mask = None
+        print(rem)
+    # background and foreground using mask 
+    for c in range(frame.shape[2]):
+        frame[:, :, c] = frame[:, :, c] * mask + img[:, :, c] * (1 - mask)
+    return frame
+
+# main program function
+def main():
+    global height, width, mask_frames
+    # default background
+    backgroundType = "image"
+    try:
+        # get and read cli options
+        opts, args = getopt.getopt(argv[1:], "htm:v", ["type", "mask_frames"])
+    # flag error occurred
+    except getopt.GetoptError:
+        print("python main.py [-t <image|video>]")
+        exit(2)
+    # iterate all flags
+    for opt, arg in opts:
+        # user wants help
+        if opt == "-h":
+            # show help and exit
+            print("python main.py [-t <image|video>] [-m<numberFramesBeforeUpdateMask>]")
+            exit()
+        # user want to switch background type
+        elif opt in ("-t", "--type"):
+            backgroundType = arg
+        # user want to update mask frame
+        elif opt in ("-m", "--mask_frames"):
+            mask_frames = int(arg)
+    print(backgroundType)
+    # open  webcam
+    cap = cv2.VideoCapture("/dev/video0")
+    # open custom video
+    self_video = cv2.VideoCapture("background.mp4")
+    # frame height and width
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+    cap.set(cv2.CAP_PROP_FPS, 30)
+    # heigh and width from webcam
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    # scale factor value
+    sf = 0.5
+    # virtual webcam
+    fake_cam = pyfakewebcam.FakeWebcam("/dev/video2", height, width)
+    background = None
+    # load static background
+    background = loadBackgroundImage(height, width)
+    # signal handler for key press events
+    signal(SIGINT, handler)
+    print("Webcam running...")
+    print("Press CTRL+\ to exit")
+    print("Press CTRL+C to reload background")
+    # continuing loop
+    while True:
+        if backgroundType == "video":
+            # read next video frame
+            ret, background2 = self_video.read()
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                break
+            if ret:
+                # resize video frame
+                background2 = cv2.resize(background2, (height, width))
+                background2Prev = background
+            else:
+                # rewind video frame
+                self_video.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                background2 = background2Prev
+            background = background2
+        # show active background 
+        cv2.imshow("BackgroundImage", background)
+        cv2.waitKey(100)
+        # put webcam frame in background
+        frame = getFrame(cap, background, sf)
+        # convert to rgb for virtual webcam
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        cv2.imshow("Post", frame)
+        # add final frame to video
+        fake_cam.schedule(frame)
+
+if __name__ == "__main__":
+    main()
