@@ -26,11 +26,13 @@ mask_frames = 1
 def loadBackgroundImage(width, height):
     # get image and set dimensions
     img = cv2.imread("background.jpg")
+    if img is None:
+        return
     img = cv2.resize(img, (width, height))
     return img
 
 # function for key press handler
-def handler(signal_recieved):
+def handler(signal_recieved, frame):
     global height, width, background
     # reload background image on key press
     background = loadBackgroundImage(width, height)
@@ -56,7 +58,7 @@ def getMask(frame, sf, bodypic_url="http://127.0.0.1:9000"):
     # expand mask edges
     mask = cv2.dilate(mask, np.ones((15, 15), np.uint8), iterations=1)
     # soften edges
-    mask = cv2.blur(mask.astype(float), (50, 50))
+    mask = cv2.blur(mask.astype(np.float32), (50, 50))
     cv2.imshow("MASK", mask)
     cv2.waitKey(10)
     # reutn processed mask with soften edges
@@ -66,7 +68,9 @@ def getMask(frame, sf, bodypic_url="http://127.0.0.1:9000"):
 def getFrame(cap, img, sf):
     global rem_mask, rem, mask_frames
     # get webcam frame
-    _, frame = cap.read()
+    ret, frame = cap.read()
+    if not ret or frame is None:
+        return img.copy()
     print("Mask frame" + str(mask_frames))
     mask = None
     # get new mask
@@ -78,7 +82,7 @@ def getFrame(cap, img, sf):
                 mask = getMask(frame, sf)
                 # get new mask
                 rem_mask = mask
-            except:
+            except Exception:
                 print("Mask request failed, trying again...")
     # mask already exists
     else:
@@ -92,7 +96,7 @@ def getFrame(cap, img, sf):
     normal_mask = mask / 255.0 if np.max(mask) > 1.0 else mask
     # background and foreground using mask 
     for c in range(frame.shape[2]):
-        frame[:, :, c] = frame[:, :, c] * normal_mask + img[:, :, c] * (1 - mask)
+        frame[:, :, c] = frame[:, :, c] * normal_mask + img[:, :, c] * (1 - normal_mask)
     return frame
 
 # main program function
@@ -105,14 +109,14 @@ def main():
         opts, args = getopt.getopt(argv[1:], "htm:", ["type=", "mask_frames="])
     # flag error occurred
     except getopt.GetoptError:
-        print("python main.py [-t <image|video>]")
+        print("python main.py [-t <image|video>] [-m <numberFramesBeforeUpdateMask>]")
         exit(2)
     # iterate all flags
     for opt, arg in opts:
         # user wants help
         if opt == "-h":
             # show help and exit
-            print("python main.py [-t <image|video>] [-m<numberFramesBeforeUpdateMask>]")
+            print("python main.py [-t <image|video>] [-m <numberFramesBeforeUpdateMask>]")
             exit()
         # user want to switch background type
         elif opt in ("-t", "--type"):
@@ -135,7 +139,7 @@ def main():
     # scale factor value
     sf = 0.5
     # virtual webcam
-    fake_cam = pyfakewebcam.FakeWebcam("/dev/video2", height, width)
+    fake_cam = pyfakewebcam.FakeWebcam("/dev/video2", width, height)
     background = None
     # load static background
     background = loadBackgroundImage(width, height)
@@ -158,7 +162,7 @@ def main():
             else:
                 # rewind video frame
                 self_video.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                # condition tos etdefault background if video read fails
+                # condition to set default background if video read fails
                 background2 = background2Prev if "background2Prev" in locals() else background
             background = background2
         # show active background 
@@ -167,10 +171,10 @@ def main():
         # put webcam frame in background
         frame = getFrame(cap, background, sf)
         # convert to rgb for virtual webcam
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        fake_cam_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         cv2.imshow("Post", frame)
         # add final frame to video
-        fake_cam.schedule(frame)
+        fake_cam.schedule(fake_cam_frame)
 
 if __name__ == "__main__":
     main()
