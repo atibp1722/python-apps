@@ -54,7 +54,7 @@ def getMask(frame, sf, bodypic_url="http://127.0.0.1:9000"):
     # reshape to 2D
     mask = mask.reshape((frame.shape[0], frame.shape[1]))
     # resize to original frame size using nearest neighbor interpolation
-    mask = cv2.resize(mask, (0, 0), fx=1/sf, fy=1/sf, interpolation=cv2.INTER_NEAREST)
+    mask = cv2.resize(mask, (width, heigh), interpolation=cv2.INTER_NEAREST)
     # expand mask edges
     mask = cv2.dilate(mask, np.ones((15, 15), np.uint8), iterations=1)
     # soften edges
@@ -101,7 +101,7 @@ def getFrame(cap, img, sf):
 
 # main program function
 def main():
-    global height, width, mask_frames
+    global height, width, mask_frames, background
     # default background
     backgroundType = "image"
     try:
@@ -140,7 +140,6 @@ def main():
     sf = 0.5
     # virtual webcam
     fake_cam = pyfakewebcam.FakeWebcam("/dev/video2", width, height)
-    background = None
     # load static background
     background = loadBackgroundImage(width, height)
     # signal handler for key press events
@@ -167,7 +166,7 @@ def main():
             background = background2
         # show active background 
         cv2.imshow("BackgroundImage", background)
-        cv2.waitKey(100)
+        cv2.waitKey(1)
         # put webcam frame in background
         frame = getFrame(cap, background, sf)
         # convert to rgb for virtual webcam
