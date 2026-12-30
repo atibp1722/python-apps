@@ -28,7 +28,8 @@ def loadBackgroundImage(width, height):
     # get image and set dimensions
     img = cv2.imread("background.jpg")
     if img is None:
-        return
+        # array of zeros if image load fails
+        return np.zeros((width, height, 3), dtype=np.uint8)
     img = cv2.resize(img, (width, height))
     return img
 
@@ -85,9 +86,9 @@ def getFrame(cap, img, sf):
                 rem_mask = mask
             except Exception as e:
                 print("Mask request failed, trying again...", repr(e))
-                # ruse last avialable frame if exist
+                # reuse last avialable frame if exist
                 if rem_mask is not None:
-                    rem_mask = mask
+                    mask = rem_maskmask
                 # else return frame 
                 else:
                     return frame
@@ -105,7 +106,8 @@ def getFrame(cap, img, sf):
     normal_mask = mask / 255.0 if np.max(mask) > 1.0 else mask
     # background and foreground using mask 
     for c in range(frame.shape[2]):
-        frame[:, :, c] = frame[:, :, c] * normal_mask + img[:, :, c] * (1 - normal_mask)
+        # prevent clipping
+        frame[:, :, c] = frame[:, :, c].astype(np.float32) * normal_mask + img[:, :, c] * (1 - normal_mask)
     return frame
 
 # main program function
@@ -162,8 +164,6 @@ def main():
             if backgroundType == "video":
                 # read next video frame
                 ret, background2 = self_video.read()
-                if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
                 if ret:
                     # resize video frame
                     background2 = cv2.resize(background2, (width, height))
@@ -174,6 +174,8 @@ def main():
                     # condition to set default background if video read fails
                     background2 = background2Prev if "background2Prev" in locals() else background
                 background = background2
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                break
             # show active background 
             # cv2.imshow("BackgroundImage", background)
             # cv2.waitKey(1)
