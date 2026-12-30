@@ -145,7 +145,7 @@ def main():
     # signal handler for key press events
     signal(SIGINT, handler)
     print("Webcam running...")
-    print("Press CTRL+\ to exit")
+    print("Press CTRL+\\ to exit")
     print("Press CTRL+C to reload background")
     # continuing loop
     while True:
