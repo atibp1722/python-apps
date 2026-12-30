@@ -40,7 +40,7 @@ def handler(signal_recieved, frame):
     print("Background image reloaded...")
 
 # function to send frame and process it
-def getMask(frame, sf, bodypic_url="http://127.0.0.1:8000"):
+def getMask(frame, sf, bodypic_url="http://127.0.0.1:9000"):
     # show frame
     # cv2.imshow("FrameinMask", frame)
     # cv2.waitKey(10)
