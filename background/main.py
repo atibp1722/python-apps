@@ -40,10 +40,10 @@ def handler(signal_recieved, frame):
     print("Background image reloaded...")
 
 # function to send frame and process it
-def getMask(frame, sf, bodypic_url="http://127.0.0.1:9000"):
+def getMask(frame, sf, bodypic_url="http://127.0.0.1:8000"):
     # show frame
-    cv2.imshow("FrameinMask", frame)
-    cv2.waitKey(10)
+    # cv2.imshow("FrameinMask", frame)
+    # cv2.waitKey(10)
     # resize frame using scale factor value
     frame = cv2.resize(frame, (0, 0), fx=sf, fy=sf)
     # encode as png
@@ -83,8 +83,14 @@ def getFrame(cap, img, sf):
                 mask = getMask(frame, sf)
                 # get new mask
                 rem_mask = mask
-            except Exception:
-                print("Mask request failed, trying again...")
+            except Exception as e:
+                print("Mask request failed, trying again...", repr(e))
+                # ruse last avialable frame if exist
+                if rem_mask is not None:
+                    rem_mask = mask
+                # else return frame 
+                else:
+                    return frame
     # mask already exists
     else:
         mask = rem_mask
@@ -92,7 +98,9 @@ def getFrame(cap, img, sf):
         # mask frames limit exceeded
         if rem > mask_frames:
             rem_mask = None
-        print(rem)
+        # print(rem)
+    if mask is None:
+        return frame
     # normalizing mask for safe frame adding
     normal_mask = mask / 255.0 if np.max(mask) > 1.0 else mask
     # background and foreground using mask 
@@ -147,8 +155,8 @@ def main():
     print("Press CTRL+\\ to exit")
     print("Press CTRL+C to reload background")
     # use virtual webcam
-    with pyvirtualcam.Camera(width=width, height=height, fps=30, fmt=PixelFormat.BGR) as fake_cam:
-        print(f"Using {fake_cam.device} virtual camera...")
+    with pyvirtualcam.Camera(width=width, height=height, fps=30, fmt=PixelFormat.BGR, backend="obs") as fake_cam:
+        print(f"Using {fake_cam.device}...")
         # continuing loop
         while True:
             if backgroundType == "video":
@@ -167,8 +175,8 @@ def main():
                     background2 = background2Prev if "background2Prev" in locals() else background
                 background = background2
             # show active background 
-            cv2.imshow("BackgroundImage", background)
-            cv2.waitKey(1)
+            # cv2.imshow("BackgroundImage", background)
+            # cv2.waitKey(1)
             # put webcam frame in background
             frame = getFrame(cap, background, sf)
             # convert to rgb for virtual webcam
