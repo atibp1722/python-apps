@@ -4,7 +4,8 @@ import numpy as np
 # library for http requests
 import requests
 # library for virtual webcam
-import pyfakewebcam
+import pyvirtualcam
+from pyvirtualcam import PixelFormat
 # library for flag
 import getopt
 # library for signal handling
@@ -54,7 +55,7 @@ def getMask(frame, sf, bodypic_url="http://127.0.0.1:9000"):
     # reshape to 2D
     mask = mask.reshape((frame.shape[0], frame.shape[1]))
     # resize to original frame size using nearest neighbor interpolation
-    mask = cv2.resize(mask, (width, heigh), interpolation=cv2.INTER_NEAREST)
+    mask = cv2.resize(mask, (width, height), interpolation=cv2.INTER_NEAREST)
     # expand mask edges
     mask = cv2.dilate(mask, np.ones((15, 15), np.uint8), iterations=1)
     # soften edges
@@ -126,20 +127,18 @@ def main():
             mask_frames = int(arg)
     print(backgroundType)
     # open  webcam
-    cap = cv2.VideoCapture("/dev/video0")
+    cap = cv2.VideoCapture(0)
     # open custom video
     self_video = cv2.VideoCapture("background.mp4")
     # frame height and width
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     cap.set(cv2.CAP_PROP_FPS, 30)
-    # heigh and width from webcam
+    # height and width from webcam
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     # scale factor value
     sf = 0.5
-    # virtual webcam
-    fake_cam = pyfakewebcam.FakeWebcam("/dev/video2", width, height)
     # load static background
     background = loadBackgroundImage(width, height)
     # signal handler for key press events
@@ -147,33 +146,37 @@ def main():
     print("Webcam running...")
     print("Press CTRL+\\ to exit")
     print("Press CTRL+C to reload background")
-    # continuing loop
-    while True:
-        if backgroundType == "video":
-            # read next video frame
-            ret, background2 = self_video.read()
-            if cv2.waitKey(1) & 0xFF == ord("q"):
-                break
-            if ret:
-                # resize video frame
-                background2 = cv2.resize(background2, (width, height))
-                background2Prev = background
-            else:
-                # rewind video frame
-                self_video.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                # condition to set default background if video read fails
-                background2 = background2Prev if "background2Prev" in locals() else background
-            background = background2
-        # show active background 
-        cv2.imshow("BackgroundImage", background)
-        cv2.waitKey(1)
-        # put webcam frame in background
-        frame = getFrame(cap, background, sf)
-        # convert to rgb for virtual webcam
-        fake_cam_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        cv2.imshow("Post", frame)
-        # add final frame to video
-        fake_cam.schedule(fake_cam_frame)
+    # use virtual webcam
+    with pyvirtualcam.Camera(width=width, height=height, fps=30, fmt=PixelFormat.BGR) as fake_cam:
+        print(f"Using {fake_cam.device} virtual camera...")
+        # continuing loop
+        while True:
+            if backgroundType == "video":
+                # read next video frame
+                ret, background2 = self_video.read()
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
+                if ret:
+                    # resize video frame
+                    background2 = cv2.resize(background2, (width, height))
+                    background2Prev = background
+                else:
+                    # rewind video frame
+                    self_video.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    # condition to set default background if video read fails
+                    background2 = background2Prev if "background2Prev" in locals() else background
+                background = background2
+            # show active background 
+            cv2.imshow("BackgroundImage", background)
+            cv2.waitKey(1)
+            # put webcam frame in background
+            frame = getFrame(cap, background, sf)
+            # convert to rgb for virtual webcam
+            fake_cam_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            cv2.imshow("Post", frame)
+            # add final frame to video
+            fake_cam.send(frame)
+            fake_cam.sleep_until_next_frame()
 
 if __name__ == "__main__":
     main()
