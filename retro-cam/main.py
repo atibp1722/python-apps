@@ -271,7 +271,7 @@ class RetroCam:
             # update filter
             if i < len(filters):
                 self.selected  = i
-
+    # main program method
     def main():
         # open device webcam
         cap = cv2.VideoCapture(0)
