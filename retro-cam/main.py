@@ -13,6 +13,7 @@ w_width = 760
 # button dimension
 button_w = w_width // 5
 button_h = 42
+save_h = 50
 
 # random value for grain
 rng = np.random.default_rng()
@@ -196,9 +197,120 @@ def crtDisplayFilter(img):
     out[::3] = (out[::3] * 0.55).astype(np.uint8)
     return vignette(out, 0.5)
 
-# mapping filters to their respctive fucntions to create buttons
+# mapping filters to their respctive function for buttons
 filters = [("Polaroid", polaroidFilter), ("Sepia", sepiaFilter), ("70s Era", seventiesFilter),
            ("Neo-Noir", noirFilter), ("VHS Tape", vhsFilter), ("Disposable Camera", disposableCameraFilter),
            ("Gameboy"m gameboyFilter), ("CRT Display", crtDisplayFilter), ("OG", originalImage)
         ]
 
+# class for single camera instance
+class RetroCam:
+    # initialize constructor with save params
+    def __init__(self):
+        self.selected = 0
+        self.save_request = False
+        self.saved_until = 0.0
+    # method for saving photo in folder
+    def save(self, photo):
+        # save folder 
+        # create new if not yet exist
+        folder = Path("saved-photos")
+        folder.mkdir(exist_ok=True)
+        # name for saved photo
+        path = folder / f"saved_{datetime.now():%Y%m%d_%H%M%S_%f}.png"
+        cv2.imwrite(str(path), photo)
+        print(f"Photo saved at {path.resolve()}")
+    # method to create program window
+    def createWindow(self, photo):
+        # button rows
+        rows = (len(filters) + 4) // 5
+        # save button coordinates
+        save_top = w_height + rows * button_h
+        # display canvas
+        ui = np.full((save_top + save_h, w_width, 3), 30, np.uint8)
+        # get photo and put inside window to scale
+        height, width = photo.shape[:2]
+        scale = min(w_width / width, w_height / height)
+        # scaled image dimensions
+        nw int(width * scale)
+        nh = int(h * scale)
+        # center scaled photo
+        x = (w_width - nw) // 2
+        y = (w_height - nh) // 2
+        # put photo inside canvas
+        ui[y : y + nh, x : x + nw] = cv2.resize(photo, (nw, nh))
+        # iterate each filter
+        for i, (name, _) in enumerate(filters):
+            # button coordinates
+            bx, by = (i % 5) * button_w, w_height + (i // 5) * button_h
+            # highlighted selected filter
+            fill = (40, 140, 230) if i == self.selected else (65, 60, 58)
+            # draw buttons and put text inside
+            cv2.rectangle(ui, (bx + 3, by + 3), (bx + button_w - 3, by + button_h - 3), fill, -1)
+            cv2.putText(ui, name, (bx + 14, by + 27), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+        # create save button at bottom
+        cv2.rectangle(ui, (3, save_top + 3), (w_width - 3, save_top + save_h - 3), (60, 150, 60), -1)
+        # center button
+        label = "Picture Saved" if time.time() < self.saved_until else "Save Picture"
+        (tw, _), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)
+        cv2.putText(ui, label, ((w_width - tw) // 2, save_top + 34), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+        return ui
+    # method for mouse click events
+    def mouseClick(self, event, x, y, flags, param):
+        # ignore clicks
+        if event != cv2.EVENT_LBUTTONDOWN or y < w_height:
+            return
+        # save button clicked
+        rows = (len(filters) + 4) // 5
+        if y >= w_height + rows * button_h:
+            self.save_request = True
+        else:
+            # convert click to get index of pixel
+            # get row and column
+            i = ((y - w_height) // button_h) * 5 + min(x // button_w, 4)
+            # update filter
+            if i < len(filters):
+                self.selected  = i
+
+    def main():
+        # open device webcam
+        cap = cv2.VideoCapture(0)
+        # check webcam status
+        if not cap.isOpended():
+            raise systemExit("Sorry, cannot open camera...")
+        # webcam height and width dimension
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+        # fit canvas iside window
+        cv2.namedWindow(window, cv2.WINDOW_AUTOSIZE)
+        # mouse click method add to window
+        cv2.setMouseCallback(window, self.mouseClick)
+        # keep camera running
+        while True:
+            # read frame from webcam
+            ok, frame = cap.read()
+            # check frame read status
+            if not ok:
+                break
+            # flip webcam capture
+            mirrored = cv2.flip(frame, 1)
+            # apply filter to webcam capture 
+            photo = filters[self.selected][1](cv2.flip(frame, 1))
+            # save photo triggered
+            if self.save_request:
+                self.save_request = False
+                self.save(photo)
+                self.saved_until = time.time() + 1.5
+            # display window
+            cv2.imshow(window, self.createWindow(photo))
+            cv2.waitKey(1)
+            # exit event triggered
+            if cv2.getWindowProperty(window, cv2.WIND_PROP_VISIBLE) < 1:
+                break
+        # release webcam resources
+        cap.release()
+        # close cv2 windows
+        cv2.destroyAllWindows()
+
+if __name__ == "__main__":
+    RetroCam().main()
