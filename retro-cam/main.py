@@ -115,7 +115,7 @@ def noirFilter(img):
     # convert to gray
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     # boost highlights of grayscale
-    gray = cv2.createCLAHE(clipLimit=2.5, titleGridSize=(8, 8)).apply(gray)
+    gray = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(8, 8)).apply(gray)
     # convert gray to bgr
     out = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
     return grain(vignette(out, 0.7), 14)
