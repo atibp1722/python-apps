@@ -197,10 +197,28 @@ def crtDisplayFilter(img):
     out[::3] = (out[::3] * 0.55).astype(np.uint8)
     return vignette(out, 0.5)
 
+# function to add fish eye filter
+def fishEyeFilter(img):
+    # image dimensions
+    height, width = img.shape[:2]
+    # y, x pixel coordinates
+    y, x = np.indices((height, width), np.float32)
+    # normalize coordinates
+    nx = x / width * 2 - 1
+    ny = y / height * 2 - 1
+    # distance from image center
+    r = np.sqrt(nx * nx + ny * ny)
+    # add fish eye curve like effect
+    scale = 1 + 0.35 * (r * r)
+    # redraw image with fisheye effect
+    out = cv2.remap(img, (nx * scale + 1) * width / 2, (ny * scale + 1) * height / 2, cv2.INTER_LINEAR)
+    return vignette(out, 0.35)
+
 # mapping filters to their respctive function for buttons
 filters = [("Polaroid", polaroidFilter), ("Sepia", sepiaFilter), ("70s Era", seventiesFilter),
            ("Neo-Noir", noirFilter), ("VHS Tape", vhsFilter), ("Disposable Camera", disposableCameraFilter),
-           ("Gameboy", gameboyFilter), ("CRT Display", crtDisplayFilter), ("OG", originalImage)
+           ("Gameboy", gameboyFilter), ("CRT Display", crtDisplayFilter), ("Fisheye Filter", fishEyeFilter),  
+           ("OG", originalImage)
         ]
 
 # class for single camera instance
