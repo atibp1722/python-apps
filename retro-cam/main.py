@@ -40,10 +40,10 @@ def vignette(img, strength=0.5):
     # image dimensions
     height, width = img.shape[:2]
     # x, y 1D coordinates
-    y, x = np.orgid[-1:1:height * 1j, -1:1:width * 1j]
+    y, x = np.ogrid[-1:1:height * 1j, -1:1:width * 1j]
     # get squared distance from center and subtract distance towards edges
     mask = 1 - strength * np.clip((x * x + y * y) / 2, 0, 1)
-    return (img * mask[..., None].astype(np.float32)).astype(uint8)
+    return (img * mask[..., None].astype(np.float32)).astype(np.uint8)
 
 # function adjust noise effect on image
 def grain(img, amt=10):
@@ -115,7 +115,7 @@ def noirFilter(img):
     # convert to gray
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     # boost highlights of grayscale
-    gray = cv2.createCLAHE(clipLimit=2.5, titleGridSize=(8, 8), apply(gray))
+    gray = cv2.createCLAHE(clipLimit=2.5, titleGridSize=(8, 8)).apply(gray)
     # convert gray to bgr
     out = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
     return grain(vignette(out, 0.7), 14)
@@ -169,11 +169,11 @@ def gameboyFilter(img):
                       [3, 11, 1, 9], [15, 7, 3, 15]]) / 16.0 - 0.5
     s_height, s_width = small.shape
     # tile matrix across image blocks
-    dither = np.tile(bayer, (s_height // 4 + 1, s_width // 4 + 1)).[:s_height, :s_width]
+    dither = np.tile(bayer, (s_height // 4 + 1, s_width // 4 + 1))[:s_height, :s_width]
     levels = np.clip(small / 255.0 * 3 + dither, 0, 3).round().astype(int)
     # gameboy color palette matrix
     palette = np.array([[15, 56, 15], [48, 98, 48], 
-                        [15, 172, 139], [15, 188, 155]], np.unit8)
+                        [15, 172, 139], [15, 188, 155]], np.uint8)
     # map to color palette with nearest neighbor pixel
     return cv2.resize(palette[levels], (width, height), interpolation=cv2.INTER_NEAREST)
 
@@ -200,7 +200,7 @@ def crtDisplayFilter(img):
 # mapping filters to their respctive function for buttons
 filters = [("Polaroid", polaroidFilter), ("Sepia", sepiaFilter), ("70s Era", seventiesFilter),
            ("Neo-Noir", noirFilter), ("VHS Tape", vhsFilter), ("Disposable Camera", disposableCameraFilter),
-           ("Gameboy"m gameboyFilter), ("CRT Display", crtDisplayFilter), ("OG", originalImage)
+           ("Gameboy", gameboyFilter), ("CRT Display", crtDisplayFilter), ("OG", originalImage)
         ]
 
 # class for single camera instance
@@ -232,8 +232,8 @@ class RetroCam:
         height, width = photo.shape[:2]
         scale = min(w_width / width, w_height / height)
         # scaled image dimensions
-        nw int(width * scale)
-        nh = int(h * scale)
+        nw = int(width * scale)
+        nh = int(height * scale)
         # center scaled photo
         x = (w_width - nw) // 2
         y = (w_height - nh) // 2
@@ -272,11 +272,11 @@ class RetroCam:
             if i < len(filters):
                 self.selected  = i
     # main program method
-    def main():
+    def main(self):
         # open device webcam
         cap = cv2.VideoCapture(0)
         # check webcam status
-        if not cap.isOpended():
+        if not cap.isOpened():
             raise systemExit("Sorry, cannot open camera...")
         # webcam height and width dimension
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
@@ -295,7 +295,7 @@ class RetroCam:
             # flip webcam capture
             mirrored = cv2.flip(frame, 1)
             # apply filter to webcam capture 
-            photo = filters[self.selected][1](cv2.flip(frame, 1))
+            photo = filters[self.selected][1](mirrored)
             # save photo triggered
             if self.save_request:
                 self.save_request = False
@@ -305,7 +305,7 @@ class RetroCam:
             cv2.imshow(window, self.createWindow(photo))
             cv2.waitKey(1)
             # exit event triggered
-            if cv2.getWindowProperty(window, cv2.WIND_PROP_VISIBLE) < 1:
+            if cv2.getWindowProperty(window, cv2.WND_PROP_VISIBLE) < 1:
                 break
         # release webcam resources
         cap.release()
